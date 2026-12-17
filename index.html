@@ -1147,13 +1147,16 @@ async function runNetFingerprint(){
   const C = 'network';
   let peet = null;
   try { peet = JSON.parse(await getText('https://tls.peet.ws/api/all', {}, 8000)); } catch (e) {}
+  if (!peet || !peet.tls){
+    try { const bl = JSON.parse(await getText('https://tls.browserleaks.com/json', {}, 8000)); if (bl && bl.ja4) peet = {tls: {ja4: bl.ja4}, http2: {akamai_fingerprint_hash: bl.akamai_hash || ''}}; } catch (e) {}
+  }
   if (peet && peet.tls){
     const ja4 = peet.tls.ja4 || '?';
     const h2 = peet.http2 && (peet.http2.akamai_fingerprint_hash || peet.http2.akamai_fingerprint) || '';
     set(C, 'nw_ja4', 'Connection fingerprint (JA4)', 'info',
       `TLS fingerprint <code>${esc(ja4)}</code>${h2 ? ` · HTTP/2 fingerprint <code>${esc(String(h2).slice(0, 40))}</code>` : ''}. This identifies your browser brand and version on every connection, even with no cookies or scripts. It is the same for everyone on the same browser version, so it doesn’t single you out, but it exposes a browser that pretends to be a different one.`,
       'Anti-bot and tracking firms read this from the first packet of every connection.');
-  } else set(C, 'nw_ja4', 'Connection fingerprint (JA4)', 'skip', 'Could not reach the fingerprint server (tls.peet.ws).', '');
+  } else set(C, 'nw_ja4', 'Connection fingerprint (JA4)', 'skip', 'Could not reach a fingerprint server (tls.peet.ws or BrowserLeaks).', '');
 
   let hb = null;
   try { hb = JSON.parse(await getText('https://httpbin.org/headers', {}, 8000)); } catch (e) {}
