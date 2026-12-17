@@ -1281,7 +1281,7 @@ async function runNetFingerprint(){
 // Own test server (Cloudflare Worker, source in server/worker.js)
 // =====================================================================
 // New neutral address first; the old one stays as a fallback until the rename is done.
-const SERVERS = ['https://privacycheck.barksecurityprivacytest.workers.dev', 'https://privacycheck.mhydar.workers.dev'];
+const SERVERS = ['https://privacycheck.barksecurityprivacytest.workers.dev'];
 let SERVER = SERVERS[0];
 const serverPick = (async () => {
   for (const s of SERVERS){
