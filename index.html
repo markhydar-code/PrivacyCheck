@@ -123,6 +123,13 @@ small.k{color:var(--muted)}
           <button id="favCheck">Check favicon after restart</button>
         </div>
         <div id="favNote" class="note hidden"></div>
+        <h3>Extra: HSTS supercookie</h3>
+        <p class="lead">Browsers remember which sites asked to “always use HTTPS”. A tracker can turn that memory into an ID by asking it of some test addresses and not others. This test briefly sends you to Privacy Check test addresses on yieldloop.net and back. The reading step uses a plain <code>http://</code> address on purpose; if the browser warns that the site isn’t secure, choose to continue.</p>
+        <div class="bar">
+          <button id="hstsPlant">Plant HSTS marker</button>
+          <button id="hstsCheck">Check HSTS after restart</button>
+        </div>
+        <div id="hstsNote" class="note hidden"></div>
       </div>
       <h3>Step 3: check history by hand</h3>
       <p class="lead">Websites can’t read your history list, so this one is up to you. After the restart, open History (⌘Y on Mac, Ctrl+H on Windows) and search for your marker word. Then type the word into the address bar and see if it suggests this page.</p>
@@ -159,6 +166,12 @@ small.k{color:var(--muted)}
       <div class="bar"><button id="runTracking">Run tracking tests</button>
         <a id="linkClean" target="_blank" rel="noopener"><button type="button">Test link cleaning (opens a new tab)</button></a></div>
       <div id="trackingRows"></div>
+      <div id="xsBox">
+        <h3>Cross-site tracking</h3>
+        <p class="why">The real test of tracker blocking: the same tracker is embedded on this page and on a second site (a Privacy Check test address on yieldloop.net, opened in a small window that closes itself). If the tracker can read on the second site what it saved here, it can follow you from site to site.</p>
+        <button id="runXs">Run cross-site test (opens a small window)</button>
+        <div id="xsRows"></div>
+      </div>
     </div>
   </section>
 
@@ -170,6 +183,12 @@ small.k{color:var(--muted)}
       <div id="fpId" class="hidden" style="margin:12px 0">Your fingerprint ID: <span class="token" id="fpOut"></span>
         <div class="why" style="margin-top:6px">Open this page in a normal window and a private window, and again after a restart. If the ID stays the same, sites can tell it is you even after every cookie is gone.</div></div>
       <div id="fpRows"></div>
+      <div id="uqBox" class="hidden">
+        <h3>How unique are you?</h3>
+        <p class="why">Optional. Compares your fingerprint with every other browser that has opted in. Only short scrambled codes (hashes) of each detail are sent and counted. No IP address, time or other identifier is stored. Run the fingerprint tests first.</p>
+        <button id="runUq">Compare with other visitors</button>
+        <div id="uqOut" style="margin-top:10px"></div>
+      </div>
     </div>
   </section>
 
@@ -218,6 +237,7 @@ const R = {};            // results by test id
 let compareRuns = [];
 let plantedThisLoad = false;
 let fingerprintId = null;
+let lastParts = null;
 
 const CATS = {
   wipe: 'Wipe on exit', cookies: 'Cookie spoofing', history: 'History leaks',
@@ -337,6 +357,20 @@ const FIXES = {
     DuckDuckGo: 'Use the Fire button, which clears icons with everything else.',
     _: 'Clear cache and history on exit, or use a private window.'
   },
+  xs_cookie: {
+    Edge: 'Settings → Cookies and site permissions → Manage and delete cookies and site data → turn on “Block third-party cookies”. Tracking prevention “Strict” also helps.',
+    Chrome: 'Settings → Privacy and security → Third-party cookies → “Block third-party cookies”.',
+    DuckDuckGo: 'DuckDuckGo blocks these by default; check protections are on for this site (shield icon).',
+    _: 'Turn on “Block third-party cookies”.'
+  },
+  xs_storage: {_: 'Update the browser. Current Chrome, Edge, Firefox, Safari and DuckDuckGo keep a separate copy of this storage for each site, so a tracker can’t share it.'}, xs_idb: {_: 'Update the browser. Current Chrome, Edge, Firefox, Safari and DuckDuckGo keep a separate copy of this storage for each site, so a tracker can’t share it.'}, xs_cache: {_: 'Update the browser. Current Chrome, Edge, Firefox, Safari and DuckDuckGo keep a separate copy of this storage for each site, so a tracker can’t share it.'},
+  wipe_hsts: {
+    Edge: 'Clear “Cached images and files” and browsing history on close (Settings → Privacy, search, and services → Choose what to clear every time you close the browser), or use InPrivate.',
+    Chrome: 'Use Incognito. Normal Chrome windows keep HSTS memory until you clear browsing history.',
+    DuckDuckGo: 'Use the Fire button, which clears this along with everything else.',
+    _: 'Clear history and cache on exit, or use a private window.'
+  },
+  fp_unique: FP_TIP,
   tx_applepay: {_: 'In Safari-based browsers: Settings → Advanced → turn off “Allow websites to check for Apple Pay”.'},
 };
 function FIXES_WEBRTC(b){ return b === 'Edge' ? 'In Terminal run: defaults write com.microsoft.Edge WebRtcLocalhostIpHandling -string disable_non_proxied_udp  then restart Edge.' : 'Install Google’s “WebRTC Network Limiter” extension and choose “Use my proxy server”.'; }
@@ -365,8 +399,10 @@ function rowHtml(r){
 }
 const CAT_TARGET = {wipe:'wipeRows', cookies:'cookieRows', history:'historyRows', tracking:'trackingRows', fp:'fpRows', network:'networkRows', tx:'txRows'};
 function renderCat(cat){
-  const rows = Object.values(R).filter(r => r.cat === cat && r.id !== 'wipe_history');
+  const rows = Object.values(R).filter(r => r.cat === cat && r.id !== 'wipe_history' && !r.id.startsWith('xs_') && r.id !== 'fp_unique');
   $(CAT_TARGET[cat]).innerHTML = rows.map(rowHtml).join('');
+  if (cat === 'tracking') $('xsRows').innerHTML = Object.values(R).filter(r => r.id.startsWith('xs_')).map(rowHtml).join('');
+  if (cat === 'fp' && R.fp_unique) $('uqOut').innerHTML = rowHtml(R.fp_unique) + (window.uqTable || '');
   if (cat === 'wipe' && R.wipe_history) $('histRow').innerHTML = rowHtml(R.wipe_history);
 }
 function scored(){ return Object.values(R).filter(r => ['pass','warn','fail'].includes(r.status)); }
@@ -916,6 +952,8 @@ async function runFp(){
   }
 
   try { await runFp2(parts); } catch (e) { console.error(e); }
+  lastParts = parts;
+  if (serverReady()) $('uqBox').classList.remove('hidden');
   fingerprintId = hash(Object.keys(parts).sort().map(k => k + '=' + parts[k]).join('\n')).slice(0, 12).replace(/(.{4})/g, '$1 ').trim();
   $('fpOut').textContent = fingerprintId;
   $('fpId').classList.remove('hidden');
@@ -1170,9 +1208,67 @@ async function runFp2(parts){
     if (Math.abs(calc - off) > 1) lies.push(`time zone ${tz} doesn’t match clock offset`);
   } catch (e) {}
   if (navigator.languages && navigator.languages.length && navigator.languages[0] !== navigator.language) lies.push('language lists disagree');
+  try { for (const l of await deepLies()) lies.push(l); } catch (e) { console.error(e); }
   set(C, 'fp_lies', 'Fake fingerprint detection', lies.length ? 'warn' : 'pass',
     lies.length ? 'Contradictions a tracker can spot: ' + esc(lies.join('; ')) + '. Clumsy spoofing can make you <i>more</i> unique.' : 'No contradictions found. Whatever this browser reports, it reports consistently.',
     'Detection scripts look for spoofed values that don’t add up. Good protection hides or randomises values without contradicting itself.');
+}
+
+// Deeper checks, in the style of CreepJS: compare what the page says with what
+// a background worker, a fresh frame and the JavaScript engine itself say.
+async function deepLies(){
+  const out = [];
+  const nav = navigator;
+  // 1. A background worker sees the real values unless the spoofing reaches it too.
+  const wk = await withTimeout(new Promise(res => {
+    try {
+      const src = 'postMessage({ua:navigator.userAgent,hc:navigator.hardwareConcurrency,lang:navigator.language,plat:navigator.platform,tz:Intl.DateTimeFormat().resolvedOptions().timeZone})';
+      const url = URL.createObjectURL(new Blob([src], {type: 'text/javascript'}));
+      const w = new Worker(url);
+      w.onmessage = e => { res(e.data); w.terminate(); URL.revokeObjectURL(url); };
+      w.onerror = () => res(null);
+    } catch (e) { res(null); }
+  }), 2000, null);
+  if (wk){
+    if (wk.ua !== nav.userAgent) out.push('the user agent in a background worker is different');
+    if (wk.hc !== nav.hardwareConcurrency) out.push(`CPU cores: ${nav.hardwareConcurrency} on the page, ${wk.hc} in a worker`);
+    if (wk.lang !== nav.language) out.push('language differs in a worker');
+    if (wk.plat !== nav.platform) out.push('platform differs in a worker');
+    if (wk.tz !== Intl.DateTimeFormat().resolvedOptions().timeZone) out.push('time zone differs in a worker');
+  }
+  // 2. A brand-new frame on the same page.
+  try {
+    const f = document.createElement('iframe'); f.style.display = 'none'; f.srcdoc = '<!doctype html>'; document.body.appendChild(f);
+    await sleep(50);
+    const w = f.contentWindow;
+    if (w && w.navigator){
+      if (w.navigator.userAgent !== nav.userAgent) out.push('the user agent in a fresh frame is different');
+      if (w.navigator.hardwareConcurrency !== nav.hardwareConcurrency) out.push('CPU cores differ in a fresh frame');
+      if (w.screen && w.screen.width !== screen.width) out.push('screen width differs in a fresh frame');
+    }
+    f.remove();
+  } catch (e) {}
+  // 3. The JavaScript engine gives itself away in its error messages.
+  let engine = '';
+  try { null.x; } catch (e) { const m = String(e.message); engine = /reading 'x'/.test(m) ? 'V8' : /is not an object/.test(m) ? 'JavaScriptCore' : /has no properties|is null/.test(m) ? 'SpiderMonkey' : ''; }
+  const ua = nav.userAgent;
+  const claims = /Firefox\//.test(ua) ? 'SpiderMonkey' : /(Chrome|Chromium|Edg|OPR)\//.test(ua) && !/CriOS|EdgiOS|FxiOS/.test(ua) ? 'V8' : /Safari\//.test(ua) || /iPhone|iPad/.test(ua) ? 'JavaScriptCore' : '';
+  if (engine && claims && engine !== claims) out.push(`the browser claims a ${claims} browser but runs the ${engine} engine`);
+  // 4. Spoofing scripts often add properties straight onto navigator or patch toString.
+  try { const own = Object.getOwnPropertyNames(nav); if (own.length) out.push('navigator has been patched (' + own.slice(0, 4).join(', ') + ')'); } catch (e) {}
+  try { if (!/\[native code\]/.test(Function.prototype.toString.toString())) out.push('Function.toString has been rewritten to hide other changes'); } catch (e) {}
+  // 5. Screen size versus what CSS sees.
+  try { if (screen.width && !matchMedia(`(device-width: ${screen.width}px)`).matches) out.push('screen.width doesn’t match the CSS device width'); } catch (e) {}
+  try { const d = devicePixelRatio; if (d && !matchMedia(`(resolution: ${d}dppx)`).matches && !matchMedia(`(min-resolution: ${d - 0.01}dppx) and (max-resolution: ${d + 0.01}dppx)`).matches) out.push('pixel ratio doesn’t match CSS'); } catch (e) {}
+  // 6. Graphics card that can’t exist on the claimed system.
+  const gl = webglInfo();
+  if (gl && gl.renderer){
+    if (/Windows/.test(ua) && /Apple (M\d|GPU)/.test(gl.renderer)) out.push('Windows browser with an Apple graphics chip');
+    if (/Mac OS X/.test(ua) && !/iPhone|iPad/.test(ua) && /Direct3D|D3D11/.test(gl.renderer)) out.push('Mac browser with a Windows (Direct3D) graphics driver');
+  }
+  // 7. Automation
+  if (nav.webdriver) out.push('the browser says it is controlled by automation software');
+  return out;
 }
 
 // =====================================================================
@@ -1349,6 +1445,134 @@ async function favReturn(){
 }
 
 // =====================================================================
+// Cross-site tracking: the same third party (our workers.dev server) on two sites
+// =====================================================================
+const TEST_ZONE = 'yieldloop.net';
+const XS_TOP = 'https://pc.' + TEST_ZONE;
+function waitMsg(origin, ms){
+  return new Promise(res => {
+    const h = e => { if (e.origin === origin && e.data && e.data.pcxs){ removeEventListener('message', h); res(e.data); } };
+    addEventListener('message', h);
+    setTimeout(() => { removeEventListener('message', h); res(null); }, ms);
+  });
+}
+const XS_STORES = [['cookie','xs_cookie','Cross-site: third-party cookie'],['storage','xs_storage','Cross-site: local storage'],['idb','xs_idb','Cross-site: IndexedDB'],['cache','xs_cache','Cross-site: Cache Storage']];
+async function runCrossSite(){
+  const C = 'tracking';
+  // Open the window straight away, while the click still counts, so popup blockers allow it.
+  const pop = window.open('about:blank', 'pcxs', 'width=460,height=320');
+  $('runXs').disabled = true;
+  try {
+    await serverPick;
+    XS_STORES.forEach(([, id, name]) => set(C, id, name, 'wait', 'Running…', ''));
+    const run = 'x' + Math.random().toString(36).slice(2, 10);
+    const why = 'Ad networks are embedded on thousands of sites. If they can store an ID in one site’s frame and read it in another’s, they follow you everywhere. Modern browsers give each site its own separate copy.';
+    // Step 1: the tracker saves an ID while embedded on this site.
+    const f = document.createElement('iframe'); f.style.display = 'none';
+    const wP = waitMsg(SERVER, 8000);
+    f.src = `${SERVER}/xs/frame?mode=write&run=${run}&o=${encodeURIComponent(location.origin)}`;
+    document.body.appendChild(f);
+    const w = await wP; f.remove();
+    if (!w){ if (pop) pop.close(); XS_STORES.forEach(([, id, name]) => set(C, id, name, 'skip', 'The test server didn’t answer in a frame. A blocker may be stopping it.', why)); return; }
+    if (!pop){ XS_STORES.forEach(([, id, name]) => set(C, id, name, 'skip', 'The small test window was blocked. Allow pop-ups for this page and try again.', why)); return; }
+    // Step 2: the same tracker, embedded on a different site, tries to read it back.
+    const rP = waitMsg(XS_TOP, 15000);
+    pop.location.href = `${XS_TOP}/xs/top?run=${run}&o=${encodeURIComponent(location.origin)}`;
+    const r = await rP;
+    try { pop.close(); } catch (e) {}
+    if (!r){ XS_STORES.forEach(([, id, name]) => set(C, id, name, 'skip', 'The second test site didn’t answer. It may still be starting up, or a blocker stopped it.', why)); return; }
+    for (const [k, id, name] of XS_STORES){
+      const wrote = w.res[k] === run;
+      const shared = r.res[k] === run;
+      if (!wrote) set(C, id, name, 'pass', 'Blocked: the tracker couldn’t even save it while embedded here.', why);
+      else if (shared) set(C, id, name, 'fail', 'Shared: the tracker saved an ID on this site and read the same ID on a different site. It can follow you between sites.', why);
+      else set(C, id, name, 'pass', 'Kept separate: the tracker got an empty, separate copy on the second site.', why);
+    }
+  } finally { $('runXs').disabled = false; }
+}
+
+// =====================================================================
+// How unique are you? (opt-in, anonymous counts on our server)
+// =====================================================================
+const UQ_NAMES = {canvas:'Canvas drawing', webgl:'Graphics card', audio:'Audio', fonts:'Fonts', uach:'Device info (Client Hints)', env:'Screen, language, time zone, CPU', media:'Camera/mic counts', webgpu:'WebGPU', voices:'Speech voices', kbd:'Keyboard layout', codecs:'Video formats', math:'Maths quirks'};
+async function runUnique(){
+  if (!lastParts){ $('uqOut').innerHTML = '<p class="why">Run the fingerprint tests first.</p>'; return; }
+  await serverPick;
+  $('runUq').disabled = true;
+  const a = {};
+  for (const k of Object.keys(lastParts)) if (UQ_NAMES[k]) a[k] = hash(k + ':' + lastParts[k]).slice(0, 12);
+  const fp = hash(Object.keys(a).sort().map(k => k + '=' + a[k]).join('|')).slice(0, 12);
+  const seenKey = PFX + '_uq_' + fp;
+  let add = true; try { add = !localStorage.getItem(seenKey); } catch (e) {}
+  let j = null;
+  try {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 9000);
+    const r = await fetch(SERVER + '/fp/submit', {method: 'POST', body: JSON.stringify({fp, a, add}), headers: {'Content-Type': 'text/plain'}, credentials: 'omit', referrerPolicy: 'no-referrer', signal: ctl.signal});
+    clearTimeout(t); j = await r.json();
+  } catch (e) {}
+  $('runUq').disabled = false;
+  const why = 'AmIUnique and EFF’s Cover Your Tracks do the same with millions of visitors. The more people share your fingerprint, the harder you are to single out.';
+  if (!j || j.error || !j.total){ set('fp', 'fp_unique', 'How unique you are', 'skip', 'The comparison server didn’t answer.', why); return; }
+  if (add) try { localStorage.setItem(seenKey, '1'); } catch (e) {}
+  const others = Math.max(0, j.same - 1);
+  const rows = Object.entries(j.attrs).map(([k, n]) => [k, n, j.total / Math.max(1, n)]).sort((x, y) => y[2] - x[2]);
+  window.uqTable = `<table style="margin-top:8px"><tr><th>Detail</th><th>Browsers with the same value</th></tr>` +
+    rows.map(([k, n, r]) => `<tr><td>${esc(UQ_NAMES[k])}</td><td>${n} of ${j.total} <small class="k">(1 in ${r < 10 ? r.toFixed(1) : Math.round(r)})</small></td></tr>`).join('') + '</table>';
+  const small = j.total < 100;
+  set('fp', 'fp_unique', 'How unique you are', small ? 'info' : others ? 'pass' : 'warn',
+    (small ? `Only <b>${j.total}</b> browsers have been compared so far, so this will get more accurate as more people use the test. ` : `Compared with <b>${j.total}</b> browsers. `) +
+    (others ? `<b>${others}</b> other browser(s) have exactly your fingerprint, so you blend in.` : 'No other browser has exactly your fingerprint, so a site could pick you out.'), why);
+}
+
+// =====================================================================
+// HSTS supercookie (test addresses hsts-0 … hsts-15 on yieldloop.net)
+// =====================================================================
+// Bit 0 is always set (proves HSTS was remembered), bit 15 never (proves the test is fair),
+// bits 1-14 come from your marker word.
+function hstsBits(token){
+  const n = parseInt(hash('hsts:' + token).slice(0, 4), 16) & 0x3fff;
+  return '1' + n.toString(2).padStart(14, '0') + '0';
+}
+function hstsNote(t){ const n = $('hstsNote'); n.textContent = t; n.classList.remove('hidden'); }
+function plantedToken(){ try { return JSON.parse(localStorage.getItem(PFX + '_planted') || 'null').token; } catch (e) { return null; } }
+function plantHsts(){
+  const token = plantedToken();
+  if (!token){ hstsNote('Plant the markers in Step 1 first.'); return; }
+  location.href = `${XS_TOP}/hsts/set?b=${hstsBits(token)}&t=${token}&back=${encodeURIComponent(location.origin + location.pathname)}`;
+}
+function checkHsts(){
+  const token = ($('favToken').value || '').trim().toLowerCase() || plantedToken() || '';
+  if (!/^[a-z]+-[a-z]+-\d{4}$/.test(token)){ hstsNote('Type your marker word in the box above first, for example amber-bison-1234.'); return; }
+  location.href = 'http:' + `//pcr.${TEST_ZONE}/hsts/read?t=${token}&back=${encodeURIComponent(location.origin + location.pathname)}`;
+}
+function hstsReturn(){
+  const q = new URLSearchParams(location.search);
+  if (!q.has('bc_hsts')) return false;
+  const got = q.get('bc_hsts') || '', token = q.get('t') || '', verify = q.get('verify') === '1';
+  const why = 'Shown in 2015 and still used: a site sets “always use HTTPS” on some of its own addresses and not others, then reads the pattern back on your next visit, even with cookies cleared.';
+  const ID = 'wipe_hsts', NAME = 'HSTS memory (supercookie)';
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  showTab('wipe');
+  if (/^[a-z]+-[a-z]+-\d{4}$/.test(token)) $('favToken').value = token;
+  if (got === 'x'){ set('wipe', ID, NAME, 'pass', 'This browser refuses plain http:// addresses (HTTPS-only mode), so every test address looks the same and HSTS can’t be used to tag you.', why); return true; }
+  if (!/^[01e]{16}$/.test(got) || !/^[a-z]+-[a-z]+-\d{4}$/.test(token)){ hstsNote('The HSTS test returned something unexpected. Try again.'); return true; }
+  if ((got.match(/e/g) || []).length > 3){ set('wipe', ID, NAME, 'skip', 'Most test addresses didn’t answer. A blocker or network filter may be stopping them.', why); return true; }
+  if (got[15] === '1'){ set('wipe', ID, NAME, 'skip', 'The control address came back upgraded too, so this result can’t be trusted. The browser or network may be forcing HTTPS everywhere.', why); return true; }
+  const want = hstsBits(token);
+  const match = [...want].filter((b, i) => b === got[i]).length;
+  if (verify){
+    if (got[0] === '1' && match >= 15) hstsNote(`HSTS marker planted for ${token}. Now restart the browser (Step 2), then press “Check HSTS after restart”.`);
+    else if (got[0] === '0') set('wipe', ID, NAME, 'pass', 'The browser ignored the “always use HTTPS” requests from the test addresses, so they can’t be used to tag you.', why);
+    else hstsNote('Only part of the HSTS marker was stored. Try planting again.');
+    return true;
+  }
+  if (got[0] === '0' && !got.slice(1).includes('1')) set('wipe', ID, NAME, 'pass', 'Wiped. The browser forgot which test addresses asked for HTTPS.', why);
+  else if (match >= 15) set('wipe', ID, NAME, 'fail', 'Survived. The browser still remembered the exact pattern of test addresses from before the restart, so a tracker could read your ID back.', why);
+  else set('wipe', ID, NAME, 'warn', `Partly kept: ${got.split('').filter(b => b === '1').length} test addresses were still remembered. Enough could survive to help re-identify you.`, why);
+  return true;
+}
+
+// =====================================================================
 // Export, compare, wiring
 // =====================================================================
 function report(){
@@ -1447,7 +1671,11 @@ function init(){
   if (!serverReady()) $('favBox').classList.add('hidden');
   $('favPlant').onclick = plantFavicon;
   $('favCheck').onclick = checkFavicon;
-  favReturn();
+  $('runXs').onclick = runCrossSite;
+  $('runUq').onclick = runUnique;
+  $('hstsPlant').onclick = plantHsts;
+  $('hstsCheck').onclick = checkHsts;
+  if (!hstsReturn()) favReturn();
   if (checkLinkClean()) showTab('tracking');
   else if (location.search.length > 1 || document.cookie.includes(PFX)) showTab('wipe');
 }

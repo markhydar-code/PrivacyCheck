@@ -31,7 +31,7 @@ browsers switch off several storage features for files opened straight from disk
 - The page loads nothing from other sites. The only outside requests are the tracker
   probes (no tracker code is ever run) and one WebRTC STUN request to Google, and both
   happen only when you press a test button.
-- Own test server: `server/` is a Cloudflare Worker (privacycheck.barksecurityprivacytest.workers.dev) that adds the TLS connection fingerprint and the favicon supercookie test. Deploy with `npx wrangler deploy` after creating the FAV KV namespace.
+- Own test server: `server/` is a Cloudflare Worker (privacycheck.barksecurityprivacytest.workers.dev, plus test addresses on yieldloop.net) for the TLS fingerprint, favicon and HSTS supercookies, the cross-site tracking test and the opt-in uniqueness counts. Needs the FAV KV namespace and the privacycheck D1 database; deploy with `npx wrangler deploy`.
 - Not covered: HSTS supercookies (need a custom domain with many subdomains).
 - Results inside a frame (for example a preview on another site) are not accurate;
   the page warns when that happens.

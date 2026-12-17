@@ -3,7 +3,35 @@ main = "worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
 
+# Test-only domain for the HSTS and cross-site tests.
+routes = [
+  { pattern = "pc.yieldloop.net", custom_domain = true },
+  { pattern = "pcr.yieldloop.net", custom_domain = true },
+  { pattern = "hsts-0.yieldloop.net", custom_domain = true },
+  { pattern = "hsts-1.yieldloop.net", custom_domain = true },
+  { pattern = "hsts-2.yieldloop.net", custom_domain = true },
+  { pattern = "hsts-3.yieldloop.net", custom_domain = true },
+  { pattern = "hsts-4.yieldloop.net", custom_domain = true },
+  { pattern = "hsts-5.yieldloop.net", custom_domain = true },
+  { pattern = "hsts-6.yieldloop.net", custom_domain = true },
+  { pattern = "hsts-7.yieldloop.net", custom_domain = true },
+  { pattern = "hsts-8.yieldloop.net", custom_domain = true },
+  { pattern = "hsts-9.yieldloop.net", custom_domain = true },
+  { pattern = "hsts-10.yieldloop.net", custom_domain = true },
+  { pattern = "hsts-11.yieldloop.net", custom_domain = true },
+  { pattern = "hsts-12.yieldloop.net", custom_domain = true },
+  { pattern = "hsts-13.yieldloop.net", custom_domain = true },
+  { pattern = "hsts-14.yieldloop.net", custom_domain = true },
+  { pattern = "hsts-15.yieldloop.net", custom_domain = true },
+]
+
 # Created by deploy.sh (wrangler kv namespace create FAV); id filled in there.
 [[kv_namespaces]]
 binding = "FAV"
 id = "REPLACE_WITH_KV_ID"
+
+# Opt-in fingerprint counts. Create with: npx wrangler d1 create privacycheck  (id filled in locally)
+[[d1_databases]]
+binding = "DB"
+database_name = "privacycheck"
+database_id = "REPLACE_WITH_D1_ID"
