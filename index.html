@@ -1280,11 +1280,21 @@ async function runNetFingerprint(){
 // =====================================================================
 // Own test server (Cloudflare Worker, source in server/worker.js)
 // =====================================================================
-const SERVER = 'https://privacycheck.mhydar.workers.dev';
+// New neutral address first; the old one stays as a fallback until the rename is done.
+const SERVERS = ['https://privacycheck.barksecurityprivacytest.workers.dev', 'https://privacycheck.mhydar.workers.dev'];
+let SERVER = SERVERS[0];
+const serverPick = (async () => {
+  for (const s of SERVERS){
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 3000);
+    try { await fetch(s + '/', {mode: 'no-cors', cache: 'no-store', signal: ctl.signal}); SERVER = s; return s; } catch (e) {} finally { clearTimeout(t); }
+  }
+  return SERVER;
+})();
 const serverReady = () => /^https:\/\//.test(SERVER);
 
 async function runServerTls(){
   const C = 'network';
+  await serverPick;
   if (!serverReady()) return;
   let j = null;
   try { j = JSON.parse(await getText(SERVER + '/tls', {}, 8000)); } catch (e) {}
@@ -1298,13 +1308,15 @@ async function runServerTls(){
 // Favicon supercookie: the browser caches a site's icon in a separate store that
 // “clear cookies” and even private windows have often forgotten to wipe.
 function favPageUrl(token, back){ return SERVER + '/fav/page/' + encodeURIComponent(token) + '?back=' + encodeURIComponent(back); }
-function plantFavicon(){
+async function plantFavicon(){
+  await serverPick;
   let token = null;
   try { token = JSON.parse(localStorage.getItem(PFX + '_planted') || 'null').token; } catch (e) {}
   if (!token){ alertNote('Plant the markers in Step 1 first.'); return; }
   location.href = favPageUrl(token, location.origin + location.pathname + '?bc_fav=planted&t=' + token);
 }
-function checkFavicon(){
+async function checkFavicon(){
+  await serverPick;
   const token = ($('favToken').value || '').trim().toLowerCase();
   if (!/^[a-z]+-[a-z]+-\d{4}$/.test(token)){ alertNote('Type your marker word exactly, for example amber-bison-1234.'); return; }
   const since = Date.now();
@@ -1312,6 +1324,7 @@ function checkFavicon(){
 }
 function alertNote(t){ const n = $('favNote'); n.textContent = t; n.classList.remove('hidden'); }
 async function favReturn(){
+  await serverPick;
   const q = new URLSearchParams(location.search);
   if (!serverReady() || !(q.has('bc_fav') || q.has('bc_favcheck'))) return false;
   const token = q.get('t') || q.get('bc_favcheck');
