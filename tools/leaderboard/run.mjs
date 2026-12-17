@@ -13,12 +13,11 @@ const SITE = process.argv[2] || 'https://markhydar-code.github.io/PrivacyCheck/'
 const CHROMIUM_RESTORE = ['ThirdPartyStoragePartitioning', 'HttpsUpgrades'];
 async function chromiumOpts(channel) {
   // Find Playwright's own --disable-features switch, then swap it for one without the privacy features.
-  const b = await chromium.launch({ channel });
-  let args = [];
-  try { args = readFileSync(`/proc/${b.process().pid}/cmdline`, 'utf8').split('\0'); } catch (e) {}
+  const b = await chromium.launchServer({ channel });
+  const args = readFileSync(`/proc/${b.process().pid}/cmdline`, 'utf8').split('\0');
   await b.close();
   const orig = args.find(a => a.startsWith('--disable-features='));
-  if (!orig) return { channel };
+  if (!orig) throw new Error('Could not find Playwright’s --disable-features switch');
   const kept = orig.slice('--disable-features='.length).split(',').filter(f => !CHROMIUM_RESTORE.includes(f));
   return { channel, ignoreDefaultArgs: [orig], args: ['--disable-features=' + kept.join(',')] };
 }
