@@ -35,3 +35,6 @@ browsers switch off several storage features for files opened straight from disk
 - Not covered: HSTS supercookies (need a custom domain with many subdomains).
 - Results inside a frame (for example a preview on another site) are not accurate;
   the page warns when that happens.
+
+## Nightly leaderboard
+`.github/workflows/leaderboard.yml` runs `tools/leaderboard/run.mjs` every night at 07:17 UTC. It tests Chrome, Edge, Firefox and the Safari engine (WebKit) with fresh profiles and default settings, including a real restart for the wipe test, and commits `results/latest.json`, which the Leaderboard tab shows. Run it by hand from the Actions tab ("Run workflow").

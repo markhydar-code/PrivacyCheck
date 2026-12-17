@@ -57,6 +57,18 @@ table{border-collapse:collapse;width:100%;font-size:13px}
 th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
 th{background:var(--cream)}
 td.c{text-align:center;font-weight:700;color:#fff}
+@media (max-width:640px){
+  nav{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{white-space:nowrap;flex:0 0 auto}
+  header{padding:16px}
+  .card{padding:14px}
+  .row{grid-template-columns:60px 1fr;gap:10px}
+  .big{font-size:36px}
+}
+.mobile-only{display:none}
+body.mobile .mobile-only{display:block}
+body.mobile .desktop-only{display:none}
 .note{background:#fff3d6;border:1px solid #f0d79a;border-radius:8px;padding:10px 12px;font-size:14px;margin:10px 0}
 .hidden{display:none}
 small.k{color:var(--muted)}
@@ -74,6 +86,7 @@ small.k{color:var(--muted)}
   </div>
 </header>
 <main>
+  <div id="mobileNote" class="note mobile-only">On a phone, the “How to fix” tips are written for the desktop version. The same switches are usually in the browser’s menu under Settings → Privacy.</div>
   <div id="framed" class="note hidden">This page is running inside a frame on another site. Browsers restrict storage in frames, so results here will not match what a normal website sees. Open the page on its own for accurate results.</div>
   <div id="insecure" class="note hidden">This page is not on HTTPS or localhost, so the browser hides some features (service workers, Cache Storage, secure cookies). Those checks will show as skipped.</div>
   <nav id="tabs"></nav>
@@ -104,7 +117,8 @@ small.k{color:var(--muted)}
       <div id="planted" class="hidden" style="margin-top:12px">
         Your marker word is <span class="token" id="tokenOut"></span>
         <ol class="steps">
-          <li><b>Normal window:</b> quit the browser completely (⌘Q on Mac, close every window on Windows), wait 5 seconds, then open it again.<br><b>Private window:</b> close <i>every</i> private window, then open a new private window.</li>
+          <li class="desktop-only"><b>Normal window:</b> quit the browser completely (⌘Q on Mac, close every window on Windows), wait 5 seconds, then open it again.<br><b>Private window:</b> close <i>every</i> private window, then open a new private window.</li>
+          <li class="mobile-only"><b>Normal tab:</b> swipe up from the bottom and pause to see your open apps, swipe the browser away to close it, wait 5 seconds, then open it again.<br><b>Private tab:</b> close <i>every</i> private tab, then open a new one. (DuckDuckGo: use the Fire button instead, then come back.)</li>
           <li>Come back to this exact address: <code id="hereUrl"></code></li>
           <li>Open the <b>Wipe on exit</b> tab and press <b>Check for leftovers</b>.</li>
         </ol>
@@ -132,7 +146,7 @@ small.k{color:var(--muted)}
         <div id="hstsNote" class="note hidden"></div>
       </div>
       <h3>Step 3: check history by hand</h3>
-      <p class="lead">Websites can’t read your history list, so this one is up to you. After the restart, open History (⌘Y on Mac, Ctrl+H on Windows) and search for your marker word. Then type the word into the address bar and see if it suggests this page.</p>
+      <p class="lead">Websites can’t read your history list, so this one is up to you. After the restart, open History (⌘Y on Mac, Ctrl+H on Windows, or the menu → History on a phone) and search for your marker word. Then type the word into the address bar and see if it suggests this page.</p>
       <div class="bar">
         <button data-hist="pass">Nothing found</button>
         <button data-hist="fail">It showed up</button>
@@ -219,6 +233,14 @@ small.k{color:var(--muted)}
     </div>
   </section>
 
+  <section id="s-board">
+    <div class="card">
+      <h2>Browser leaderboard</h2>
+      <p class="lead">Every night a robot runs Privacy Check in each browser with a brand-new profile and default settings, including a real quit-and-restart for the wipe test. These are the browsers as most people use them, out of the box, on Linux. Your own settings and add-ons will change your results.</p>
+      <div id="boardOut"><p class="why">Loading the latest results…</p></div>
+    </div>
+  </section>
+
   <section id="s-compare">
     <div class="card">
       <h2>Compare browsers</h2>
@@ -238,6 +260,7 @@ let compareRuns = [];
 let plantedThisLoad = false;
 let fingerprintId = null;
 let lastParts = null;
+const AUTO = new URLSearchParams(location.search).get('auto') === '1';
 
 const CATS = {
   wipe: 'Wipe on exit', cookies: 'Cookie spoofing', history: 'History leaks',
@@ -265,6 +288,9 @@ function detectBrowser(){
   const ua = navigator.userAgent;
   const brands = ((navigator.userAgentData && navigator.userAgentData.brands) || []).map(b => b.brand).join(',');
   if (/Ddg|DuckDuckGo/i.test(ua)) return 'DuckDuckGo';
+  if (/EdgiOS|EdgA\//.test(ua)) return 'Edge';
+  if (/CriOS/.test(ua)) return 'Chrome';
+  if (/FxiOS/.test(ua)) return 'Firefox';
   if (/Edg\//.test(ua) || /Edge/.test(brands)) return 'Edge';
   if (navigator.brave || /Brave/.test(brands)) return 'Brave';
   if (/Firefox\//.test(ua)) return 'Firefox';
@@ -333,6 +359,18 @@ const FIXES = {
     _: 'Use a browser or extension that strips tracking parameters (DuckDuckGo, Brave, ClearURLs).'
   },
   tr_timer: {_: 'Update the browser.'},
+  tr_scripts: {
+    Edge: 'Settings → Privacy, search, and services → Tracking prevention → “Strict”, and add uBlock Origin Lite from the Edge Add-ons store.',
+    Chrome: 'Add uBlock Origin Lite or DuckDuckGo Privacy Essentials from the Chrome Web Store.',
+    DuckDuckGo: 'Make sure protections are on for this site (shield icon in the address bar).',
+    _: 'Use a content blocker such as uBlock Origin Lite, or a browser with built-in blocking.'
+  },
+  tr_cname: {
+    Edge: 'Add uBlock Origin Lite and turn on its AdGuard “CNAME-cloaked trackers” list, or use a DNS blocker such as NextDNS (Settings → Privacy → Use secure DNS → NextDNS).',
+    Chrome: 'Use a DNS blocker such as NextDNS (Settings → Privacy and security → Security → Use secure DNS → NextDNS), since Chrome extensions can’t see where an address really points.',
+    DuckDuckGo: 'Make sure protections are on for this site. A DNS blocker such as NextDNS catches the rest.',
+    _: 'Use a DNS-level blocker (NextDNS, AdGuard DNS) or Brave, which checks where addresses really point.'
+  },
   hi_visited: {_: 'Update the browser; current versions all hide this.'},
   hi_referrer: {_: 'Nothing to fix for this page. Most browsers already trim the referrer to just the site name.'},
   hi_opener: {_: 'Nothing to fix: this only happens when another page opened this one with a script.'},
@@ -419,7 +457,7 @@ function renderSummary(){
 }
 
 // ---------- tabs
-const TABS = [['summary','Summary'],['wipe','Wipe on exit'],['cookies','Cookie spoofing'],['history','History'],['tracking','Trackers & leaks'],['fp','Fingerprinting'],['network','Network & VPN'],['tx','Forms & payments'],['compare','Compare']];
+const TABS = [['summary','Summary'],['wipe','Wipe on exit'],['cookies','Cookie spoofing'],['history','History'],['tracking','Trackers & leaks'],['fp','Fingerprinting'],['network','Network & VPN'],['tx','Forms & payments'],['board','Leaderboard'],['compare','Compare']];
 function showTab(id){
   document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === 's-' + id));
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === id));
@@ -784,6 +822,7 @@ async function runTracking(){
 
   set(C, 'tr_battery', 'Battery status exposed', navigator.getBattery ? 'warn' : 'pass', navigator.getBattery ? 'Sites can read your battery level and charging state.' : 'Hidden.', 'Battery level was used to link visitors across sites; Firefox and Safari removed it.');
   try { await runTracking2(); } catch (e) { console.error(e); }
+  try { await runTracking3(); } catch (e) { console.error(e); }
   set(C, 'tr_https', 'Secure connection', location.protocol === 'https:' ? 'pass' : 'info', location.protocol === 'https:' ? 'This page is on HTTPS.' : 'This page is on ' + esc(location.protocol) + ' (fine for a local test).', '');
 }
 
@@ -1141,6 +1180,95 @@ async function runTracking2(){
 }
 
 // =====================================================================
+// Tracker blocking, part 3: do real tracker scripts actually run?
+// =====================================================================
+// Each script loads inside a sealed-off frame (sandbox without same-origin), so it
+// can't read or set cookies for this site. We only watch whether it loads, and for
+// two of them whether the real code ran or a blocker's harmless stand-in did.
+const SCRIPT_TRACKERS = [
+  ['Google Analytics', 'https://www.google-analytics.com/analytics.js', 'window.gaplugins ? "real" : (window.ga ? "stub" : "")'],
+  ['Google Publisher Tag (ads)', 'https://securepubads.g.doubleclick.net/tag/js/gpt.js', 'window.googletag && window.googletag.apiReady !== undefined && window.googletag.getVersion ? "real" : (window.googletag ? "stub" : "")'],
+  ['Google AdSense', 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js', '""'],
+  ['Facebook Pixel', 'https://connect.facebook.net/en_US/fbevents.js', '""'],
+  ['Microsoft Bing Ads', 'https://bat.bing.com/bat.js', '""'],
+  ['Twitter/X ads', 'https://static.ads-twitter.com/uwt.js', '""'],
+  ['LinkedIn Insight', 'https://snap.licdn.com/li.lms-analytics/insight.min.js', '""'],
+  ['Mixpanel', 'https://cdn.mxpnl.com/libs/mixpanel-2-latest.min.js', '""'],
+  ['Amazon ads', 'https://c.amazon-adsystem.com/aax2/apstag.js', '""'],
+  ['Criteo', 'https://static.criteo.net/js/ld/publishertag.js', '""'],
+];
+// Trackers disguised as part of a big site's own address (CNAME cloaking), from AdGuard's public list.
+const CNAME_TRACKERS = ['smetrics.cnn.com', 'smetrics.target.com', 'smetrics.bestbuy.com', 'smetrics.marriott.com', 'smetrics.samsung.com', 'smetrics.delta.com'];
+
+function runScriptFrame(){
+  return new Promise(res => {
+    const f = document.createElement('iframe');
+    f.setAttribute('sandbox', 'allow-scripts');
+    f.style.display = 'none';
+    const js = `
+      var list = ${JSON.stringify(SCRIPT_TRACKERS.map(t => [t[1], t[2]]))};
+      var out = [], left = list.length;
+      list.forEach(function(t, i){
+        var s = document.createElement('script');
+        var done = function(st){ if (out[i]) return; var kind = ''; try { kind = eval(t[1]); } catch (e) {} out[i] = {st: st, kind: kind}; if (--left === 0) parent.postMessage({pcscripts: out}, '*'); };
+        s.onload = function(){ setTimeout(function(){ done('loaded'); }, 300); };
+        s.onerror = function(){ done('blocked'); };
+        setTimeout(function(){ done('timeout'); }, 8000);
+        s.src = t[0];
+        document.head.appendChild(s);
+      });`;
+    f.srcdoc = '<!doctype html><html><head><script>' + js.replace(/<\//g, '<\\/') + '<\/script></head><body></body></html>';
+    const h = e => { if (e.source === f.contentWindow && e.data && e.data.pcscripts){ removeEventListener('message', h); f.remove(); res(e.data.pcscripts); } };
+    addEventListener('message', h);
+    setTimeout(() => { removeEventListener('message', h); f.remove(); res(null); }, 11000);
+    document.body.appendChild(f);
+  });
+}
+function adBaitHidden(){
+  const box = document.createElement('div');
+  box.style.cssText = 'position:absolute;left:-9999px;top:0';
+  box.innerHTML = ['<div class="adsbygoogle" style="height:10px;display:block">.</div>', '<div id="ad_banner" class="ad-banner" style="height:10px">.</div>', '<div class="advertisement ad-container" style="height:10px">.</div>', '<div class="banner_ad sponsored-ad" style="height:10px">.</div>', '<ins class="adsbygoogle" style="display:block;height:10px">.</ins>'].join('');
+  document.body.appendChild(box);
+  return new Promise(r => setTimeout(() => {
+    const els = [...box.children];
+    const hidden = els.filter(e => e.offsetHeight === 0 || getComputedStyle(e).display === 'none' || getComputedStyle(e).visibility === 'hidden').length;
+    box.remove();
+    r({hidden, total: els.length});
+  }, 600));
+}
+async function runTracking3(){
+  const C = 'tracking';
+  const why = 'Some blockers only stop a tracker’s address, but let the script run if it comes from somewhere else. This loads real tracker scripts in a sealed-off frame and checks whether their code actually runs.';
+  set(C, 'tr_scripts', 'Real tracker scripts', 'wait', 'Loading ' + SCRIPT_TRACKERS.length + ' tracker scripts in a sealed-off frame…', why);
+  const r = await runScriptFrame();
+  if (!r) set(C, 'tr_scripts', 'Real tracker scripts', 'skip', 'The test frame didn’t answer.', why);
+  else {
+    let ran = 0, stubbed = 0;
+    const lines = r.map((x, i) => {
+      const name = esc(SCRIPT_TRACKERS[i][0]);
+      if (x.st === 'loaded' && x.kind === 'stub'){ stubbed++; return '✅ replaced with a harmless stand-in: ' + name; }
+      if (x.st === 'loaded'){ ran++; return '❌ ran: ' + name; }
+      return '✅ blocked: ' + name;
+    });
+    const stopped = r.length - ran;
+    set(C, 'tr_scripts', 'Real tracker scripts', ran === 0 ? 'pass' : ran <= 2 ? 'warn' : 'fail',
+      `Stopped <b>${stopped} of ${r.length}</b> tracker scripts${stubbed ? ` (${stubbed} swapped for a stand-in so pages don’t break)` : ''}.<br>` + lines.join('<br>'), why);
+  }
+  // Disguised trackers
+  const whyC = 'Big sites hide trackers under their own name (like smetrics.cnn.com pointing at Adobe), so blockers that only know tracker company names miss them. Good blockers check where the address really points.';
+  set(C, 'tr_cname', 'Disguised trackers (CNAME cloaking)', 'wait', 'Testing ' + CNAME_TRACKERS.length + ' disguised trackers…', whyC);
+  const cr = await Promise.all(CNAME_TRACKERS.map(h => probe('https://' + h + '/b/ss/test/1/JS-2.0?pc=' + Date.now()).then(x => ({h, ...x}))));
+  const blocked = cr.filter(x => !x.ok).length;
+  set(C, 'tr_cname', 'Disguised trackers (CNAME cloaking)', blocked === cr.length ? 'pass' : blocked ? 'warn' : 'fail',
+    `Blocked <b>${blocked} of ${cr.length}</b>.<br>` + cr.map(x => `${x.ok ? '❌ reachable' : '✅ blocked'} ${esc(x.h)}`).join('<br>'), whyC);
+  // Ad hiding
+  const a = await adBaitHidden();
+  set(C, 'tr_adhide', 'Ad spaces hidden', a.hidden >= 3 ? 'pass' : a.hidden ? 'info' : 'info',
+    a.hidden ? `Hid <b>${a.hidden} of ${a.total}</b> empty ad spaces, so pages don’t show gaps where ads were.` : 'No ad spaces were hidden. That’s normal without an ad blocker; it only affects how tidy pages look.',
+    'Ad blockers also hide the empty boxes ads would have filled. This is about looks, not privacy, so it doesn’t change the score.');
+}
+
+// =====================================================================
 // Extra fingerprint checks
 // =====================================================================
 async function runFp2(parts){
@@ -1266,8 +1394,37 @@ async function deepLies(){
     if (/Windows/.test(ua) && /Apple (M\d|GPU)/.test(gl.renderer)) out.push('Windows browser with an Apple graphics chip');
     if (/Mac OS X/.test(ua) && !/iPhone|iPad/.test(ua) && /Direct3D|D3D11/.test(gl.renderer)) out.push('Mac browser with a Windows (Direct3D) graphics driver');
   }
-  // 7. Automation
-  if (nav.webdriver) out.push('the browser says it is controlled by automation software');
+  // 7. Native functions that have been wrapped. Real ones have no 'prototype' and print as native code.
+  const natives = [
+    [HTMLCanvasElement.prototype, 'toDataURL'], [HTMLCanvasElement.prototype, 'getContext'],
+    [window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype, 'getImageData'],
+    [window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype, 'measureText'],
+    [window.WebGLRenderingContext && WebGLRenderingContext.prototype, 'getParameter'],
+    [window.AudioBuffer && AudioBuffer.prototype, 'getChannelData'],
+    [window.Element && Element.prototype, 'getClientRects'],
+    [Date.prototype, 'getTimezoneOffset'],
+    [Intl.DateTimeFormat.prototype, 'resolvedOptions'],
+  ];
+  const wrapped = [];
+  for (const [o, k] of natives){
+    try {
+      const d = o && Object.getOwnPropertyDescriptor(o, k);
+      const fn = d && d.value;
+      if (typeof fn !== 'function') continue;
+      if (Object.prototype.hasOwnProperty.call(fn, 'prototype') || !/\[native code\]/.test(Function.prototype.toString.call(fn)) || (fn.name && fn.name !== k)) wrapped.push(k);
+    } catch (e) {}
+  }
+  if (wrapped.length) out.push('these have been wrapped by a script or extension: ' + wrapped.join(', '));
+  // 8. Fonts that don’t belong to the claimed system
+  try {
+    const f = new Set(detectFonts());
+    const macCore = ['Helvetica Neue', 'Menlo', 'Geneva', 'Avenir'].filter(x => f.has(x)).length;
+    const winCore = ['Segoe UI Emoji', 'Sylfaen', 'Gabriola'].filter(x => f.has(x)).length;
+    if (/Mac OS X/.test(ua) && !/iPhone|iPad/.test(ua) && macCore === 0 && winCore >= 2) out.push('claims to be a Mac but has Windows system fonts and no Mac ones');
+    if (/Windows/.test(ua) && winCore === 0 && macCore >= 3) out.push('claims to be Windows but has Mac system fonts and no Windows ones');
+  } catch (e) {}
+  // 9. Automation (skipped on the nightly leaderboard runs, which are automated on purpose)
+  if (nav.webdriver && !AUTO) out.push('the browser says it is controlled by automation software');
   return out;
 }
 
@@ -1606,6 +1763,25 @@ function renderCompare(){
   }).join('') + '</tr>').join('');
   $('compareOut').innerHTML = `<table>${head}${scoreRow}${fpRow}${body}</table><p class="why">Hover over a cell to see details. Matching fingerprint IDs across windows mean you can be recognised in both.</p>`;
 }
+async function loadBoard(){
+  let d = null;
+  try { const r = await fetch('results/latest.json', {cache: 'no-store'}); if (r.ok) d = await r.json(); } catch (e) {}
+  if (!d || !d.runs){ $('boardOut').innerHTML = '<p class="why">The first nightly run hasn’t happened yet. Check back tomorrow.</p>'; return; }
+  const runs = d.runs.filter(r => r.results).sort((a, b) => (+b.score || 0) - (+a.score || 0));
+  const cats = Object.keys(CATS);
+  const catScore = (run, c) => { const rs = run.results.filter(x => x.cat === c && ['pass','warn','fail'].includes(x.status)); if (!rs.length) return '–'; return Math.round(100 * rs.reduce((n, x) => n + (x.status === 'pass' ? 1 : x.status === 'warn' ? .5 : 0), 0) / rs.length); };
+  const head = '<tr><th>#</th><th>Browser</th><th>Score</th>' + cats.map(c => `<th>${esc(CATS[c])}</th>`).join('') + '</tr>';
+  const body = runs.map((r, i) => `<tr><td>${i + 1}</td><td><b>${esc(r.browser)}</b><br><small class="k">${esc(r.version || '')}</small></td><td><b>${esc(r.score)}</b></td>` + cats.map(c => `<td>${catScore(r, c)}</td>`).join('') + '</tr>').join('');
+  const failed = d.runs.filter(r => !r.results).map(r => esc(r.browser)).join(', ');
+  // Per-test detail
+  const tests = new Map(); runs.forEach(run => run.results.forEach(x => { if (x.status !== 'info' && !tests.has(x.id)) tests.set(x.id, x); }));
+  const order = Object.keys(CATS);
+  const rows = [...tests.values()].sort((a, b) => order.indexOf(a.cat) - order.indexOf(b.cat));
+  const detail = '<tr><th>Test</th>' + runs.map(r => `<th>${esc(r.browser)}</th>`).join('') + '</tr>' + rows.map(t => '<tr><td>' + esc(CATS[t.cat] + ': ' + t.name) + '</td>' + runs.map(run => { const m = run.results.find(x => x.id === t.id); return m ? `<td class="c ${m.status}" title="${esc(m.detail)}">${m.status.toUpperCase()}</td>` : '<td></td>'; }).join('') + '</tr>').join('');
+  $('boardOut').innerHTML = `<p class="why">Last run: ${esc(new Date(d.date).toLocaleString())}.${failed ? ' Didn’t finish this time: ' + failed + '.' : ''} Category columns show each area as a score out of 100.</p>
+    <div style="overflow-x:auto"><table>${head}${body}</table></div>
+    <details style="margin-top:12px"><summary>Every test, every browser</summary><div style="overflow-x:auto;margin-top:8px"><table>${detail}</table></div></details>`;
+}
 function textSummary(){
   const r = report();
   const lines = [`Privacy Check: ${r.browser}, ${r.mode}, score ${r.score}`, `Fingerprint ID: ${r.fingerprintId || 'not run'}`];
@@ -1634,6 +1810,7 @@ async function runAll(){
 }
 
 function init(){
+  if (/iPhone|iPad|Android|Mobile/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent))) document.body.classList.add('mobile');
   $('browser').innerHTML = BROWSERS.map(b => `<option>${b}</option>`).join('');
   $('browser').value = detectBrowser();
   $('tabs').innerHTML = TABS.map(([id, n]) => `<button data-tab="${id}">${n}</button>`).join('');
@@ -1667,6 +1844,7 @@ function init(){
   };
   $('clearCompare').onclick = () => { compareRuns = []; renderCompare(); };
   renderCompare();
+  loadBoard();
   // Coming back after a restart: offer the check right away.
   if (!serverReady()) $('favBox').classList.add('hidden');
   $('favPlant').onclick = plantFavicon;
