@@ -881,12 +881,13 @@ async function runNetwork(){
     const EUROPE = /^(GB|IE|FR|DE|NL|BE|LU|CH|AT|IT|ES|PT|DK|NO|SE|FI|IS|PL|CZ|SK|HU|RO|BG|GR|HR|SI|RS|BA|ME|MK|AL|EE|LV|LT|UA|BY|MD|RU|CY|MT|TR)$/;
     const ASIA = /^(JP|KR|CN|TW|HK|SG|MY|TH|VN|PH|ID|IN|PK|BD|LK|AE|SA|IL|QA|KW|BH|OM|JO|LB|KZ|UZ|MN|NP|KH|LA|MM)$/;
     const expect = AMERICAS.test(country) ? 'America' : EUROPE.test(country) ? 'Europe' : ASIA.test(country) ? 'Asia' : /^(AU|NZ|FJ|PG)$/.test(country) ? 'Australia|Pacific' : null;
-    const tzMismatch = expect && !new RegExp('^(' + expect + ')$').test(tzZone);
+    const isUtc = /^(UTC|Etc\/|GMT$)/.test(tz);
+    const tzMismatch = !isUtc && expect && !new RegExp('^(' + expect + ')$').test(tzZone);
     const langMismatch = langRegion && langRegion !== country;
     const status = tzMismatch ? 'warn' : 'pass';
     set(C, 'nw_geo', 'Time zone matches IP location', status,
       `IP country <b>${esc(country)}</b> · browser time zone <code>${esc(tz)}</code> · language <code>${esc(navigator.language)}</code>.` +
-      (tzMismatch ? ' Your time zone is on a different continent from your IP, so sites can tell you are using a VPN or proxy.' : ' Consistent.') +
+      (isUtc ? ' The browser reports UTC, which hides your real zone (Tor Browser does this too), though UTC itself is a hint.' : tzMismatch ? ' Your time zone is on a different continent from your IP, so sites can tell you are using a VPN or proxy.' : ' Consistent.') +
       (langMismatch && !tzMismatch ? ' (Language region differs from the IP country, which is common and only a weak hint.)' : ''),
       'Fraud and streaming sites compare these to spot VPNs. Tor Browser and Mullvad Browser report UTC to hide it.');
   }
