@@ -1,0 +1,1944 @@
+{
+ "date": "2026-12-17T22:13:01.468Z",
+ "site": "https://markhydar-code.github.io/PrivacyCheck/",
+ "runs": [
+  {
+   "tool": "privacy-check",
+   "version": "159.0.0.0",
+   "browser": "Chrome",
+   "mode": "Normal window",
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+   "date": "2026-12-17T22:11:43.360Z",
+   "fingerprintId": "3de2 b644 8e3a",
+   "score": "61",
+   "results": [
+    {
+     "cat": "wipe",
+     "id": "wipe_cookie_persist",
+     "name": "Saved cookie (1-year expiry)",
+     "status": "fail",
+     "detail": "Survived. Found marker cedar-juniper-2752."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_cookie_session",
+     "name": "Session cookie",
+     "status": "pass",
+     "detail": "Wiped. No marker left."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_localStorage",
+     "name": "Local storage",
+     "status": "fail",
+     "detail": "Survived. Found marker cedar-juniper-2752."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_sessionStorage",
+     "name": "Session storage",
+     "status": "pass",
+     "detail": "Wiped. No marker left."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_indexedDB",
+     "name": "IndexedDB database",
+     "status": "fail",
+     "detail": "Survived. Found marker cedar-juniper-2752."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_cacheStorage",
+     "name": "Cache Storage",
+     "status": "fail",
+     "detail": "Survived. Found marker cedar-juniper-2752."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_opfs",
+     "name": "Private file system",
+     "status": "fail",
+     "detail": "Survived. Found marker cedar-juniper-2752."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_serviceWorker",
+     "name": "Service worker",
+     "status": "fail",
+     "detail": "Survived. Found marker cedar-juniper-2752."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_windowName",
+     "name": "Tab name (window.name)",
+     "status": "pass",
+     "detail": "Wiped. No marker left."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_etag",
+     "name": "Third-party cache (ETag supercookie)",
+     "status": "fail",
+     "detail": "Survived. Found marker cedar-juniper-2752."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_httpCache",
+     "name": "Web page cache",
+     "status": "fail",
+     "detail": "Survived. Found marker cached copy of marker.txt."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_nameless",
+     "name": "Nameless cookie disguised as __Host-",
+     "status": "pass",
+     "detail": "Rejected. A nameless cookie could not imitate a __Host- cookie."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_host_nosec",
+     "name": "__Host- cookie without “Secure”",
+     "status": "pass",
+     "detail": "Rejected, as the rules require."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_host_domain",
+     "name": "__Host- cookie with a Domain",
+     "status": "pass",
+     "detail": "Rejected, as the rules require."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_host_root",
+     "name": "Correct __Host- cookie (control)",
+     "status": "pass",
+     "detail": "A correctly formed __Host- cookie works, so the refusals here are real protections, not just cookies being off."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_secure_nosec",
+     "name": "__Secure- cookie without “Secure”",
+     "status": "pass",
+     "detail": "Rejected, as the rules require."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_lowercase",
+     "name": "Lower-case “__host-” prefix",
+     "status": "pass",
+     "detail": "Rejected. The browser checks the prefix in any letter case."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_unicode",
+     "name": "Hidden-space prefix trick",
+     "status": "warn",
+     "detail": "Accepted a cookie whose name starts with an invisible space followed by a protected prefix. Servers that trim spaces will read it as a real protected cookie."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_suffix",
+     "name": "Cookie for every site on github.io",
+     "status": "pass",
+     "detail": "Rejected. Shared hosting domains are protected."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_thirdparty",
+     "name": "Third-party cookies",
+     "status": "fail",
+     "detail": "This page made another site (httpbin.org) store a cookie and send it back. Ad networks use exactly this to follow you from site to site."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_enabled",
+     "name": "Cookies switched on",
+     "status": "info",
+     "detail": "Yes."
+    },
+    {
+     "cat": "history",
+     "id": "hi_visited",
+     "name": "Visited-link sniffing",
+     "status": "pass",
+     "detail": "The browser hides whether a link was visited."
+    },
+    {
+     "cat": "history",
+     "id": "hi_length",
+     "name": "Tab history length",
+     "status": "info",
+     "detail": "This tab reports 2 page(s) in its back/forward list."
+    },
+    {
+     "cat": "history",
+     "id": "hi_referrer",
+     "name": "Where you came from",
+     "status": "pass",
+     "detail": "No referrer was sent to this page (or you typed the address)."
+    },
+    {
+     "cat": "history",
+     "id": "hi_opener",
+     "name": "Link to the page that opened this one",
+     "status": "pass",
+     "detail": "No link back to the opening page."
+    },
+    {
+     "cat": "history",
+     "id": "hi_navtype",
+     "name": "How this page was opened",
+     "status": "info",
+     "detail": "Navigation type: navigate. “back_forward” after a restart means the browser restored your tabs."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_canvas",
+     "name": "Canvas fingerprint",
+     "status": "warn",
+     "detail": "Stable drawing fingerprint e39f77e3a05e77d4. It is the same every time this browser draws the test image."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_webgl",
+     "name": "Graphics card name",
+     "status": "warn",
+     "detail": "Reported as ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) (vendor Google Inc. (Google))."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_audio",
+     "name": "Audio fingerprint",
+     "status": "warn",
+     "detail": "Stable value 124.0434777670."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_fonts",
+     "name": "Installed fonts visible",
+     "status": "pass",
+     "detail": "This page could detect 3 of 55 test fonts. Courier New, DejaVu Sans, Liberation Sans"
+    },
+    {
+     "cat": "fp",
+     "id": "fp_uach",
+     "name": "Detailed device info (Client Hints)",
+     "status": "warn",
+     "detail": "Any script can ask for: Linux · x86 · 64."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_env",
+     "name": "Basic device details",
+     "status": "info",
+     "detail": "Screen 1280×900 @1x, 24-bit · CPU cores 4 · Memory 16 GB · Time zone UTC · Languages en-US, en"
+    },
+    {
+     "cat": "fp",
+     "id": "fp_media",
+     "name": "Cameras and microphones",
+     "status": "info",
+     "detail": "Counts only: 0 camera(s), 0 mic(s), 0 speaker(s). Names are hidden."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_webgpu",
+     "name": "WebGPU graphics details",
+     "status": "pass",
+     "detail": "No adapter was given to this page."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_voices",
+     "name": "Text-to-speech voices",
+     "status": "info",
+     "detail": "0 voice(s) visible."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_kbd",
+     "name": "Keyboard layout",
+     "status": "warn",
+     "detail": "Readable: qwyz;[."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_lies",
+     "name": "Fake fingerprint detection",
+     "status": "pass",
+     "detail": "No contradictions found. Whatever this browser reports, it reports consistently."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_block",
+     "name": "Tracker and ad blocking",
+     "status": "fail",
+     "detail": "Blocked 0 of 14 trackers.❌ reachable Google Analytics❌ reachable Google Tag Manager❌ reachable DoubleClick ads❌ reachable Facebook Pixel❌ reachable Microsoft Bing Ads❌ reachable Microsoft Clarity❌ reachable Hotjar❌ reachable comScore❌ reachable Criteo❌ reachable Taboola❌ reachable TikTok Pixel❌ reachable ExoClick (adult ads)❌ reachable TrafficJunky (adult ads)❌ reachable Amazon ads"
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_gpc",
+     "name": "Global Privacy Control signal",
+     "status": "warn",
+     "detail": "Not sent."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_dnt",
+     "name": "Do Not Track signal",
+     "status": "info",
+     "detail": "Off. That is fine: DNT is retired and mostly ignored."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_webrtc",
+     "name": "WebRTC IP address leak",
+     "status": "info",
+     "detail": "Local address hidden behind a random .local name (good).Your public IP as seen by WebRTC: 20.51.119.83. If you use a VPN, this should be the VPN’s address. If it is your home address, the VPN is leaking."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_perms",
+     "name": "Permissions already granted to this site",
+     "status": "pass",
+     "detail": "None."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_quota",
+     "name": "Storage quota visible to sites",
+     "status": "info",
+     "detail": "About 10,240 MB. Private windows in some browsers report a much smaller number, which lets sites guess you are in private mode."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_battery",
+     "name": "Battery status exposed",
+     "status": "warn",
+     "detail": "Sites can read your battery level and charging state."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_sandbox",
+     "name": "Built-in ad tracking features",
+     "status": "pass",
+     "detail": "None of the browser-level ad tracking features are present."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_timer",
+     "name": "High-precision timer",
+     "status": "pass",
+     "detail": "Smallest step a page can measure: about 100 µs. Coarse enough to blunt timing attacks."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_gpc_header",
+     "name": "Sec-GPC sent with requests",
+     "status": "info",
+     "detail": "No."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_scripts",
+     "name": "Real tracker scripts",
+     "status": "fail",
+     "detail": "Stopped 0 of 10 tracker scripts.❌ ran: Google Analytics❌ ran: Google Publisher Tag (ads)❌ ran: Google AdSense❌ ran: Facebook Pixel❌ ran: Microsoft Bing Ads❌ ran: Twitter/X ads❌ ran: LinkedIn Insight❌ ran: Mixpanel❌ ran: Amazon ads❌ ran: Criteo"
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_cname",
+     "name": "Disguised trackers (CNAME cloaking)",
+     "status": "fail",
+     "detail": "Blocked 0 of 6.❌ reachable smetrics.cnn.com❌ reachable smetrics.target.com❌ reachable smetrics.bestbuy.com❌ reachable smetrics.marriott.com❌ reachable smetrics.samsung.com❌ reachable smetrics.delta.com"
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_adhide",
+     "name": "Ad spaces hidden",
+     "status": "info",
+     "detail": "No ad spaces were hidden. That’s normal without an ad blocker; it only affects how tidy pages look."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_https",
+     "name": "Secure connection",
+     "status": "pass",
+     "detail": "This page is on HTTPS."
+    },
+    {
+     "cat": "network",
+     "id": "nw_ip",
+     "name": "Your public IP address",
+     "status": "info",
+     "detail": "Websites see 20.51.119.83 in country US. With a VPN on, this should be the VPN server, not your home connection."
+    },
+    {
+     "cat": "network",
+     "id": "nw_ipv6",
+     "name": "IPv6 address",
+     "status": "pass",
+     "detail": "No IPv6 address leaked."
+    },
+    {
+     "cat": "network",
+     "id": "nw_rtcmatch",
+     "name": "WebRTC shows the same IP",
+     "status": "pass",
+     "detail": "WebRTC and normal requests show the same address."
+    },
+    {
+     "cat": "network",
+     "id": "nw_geo",
+     "name": "Time zone matches IP location",
+     "status": "pass",
+     "detail": "IP country US · browser time zone UTC · language en-US. The browser reports UTC, which hides your real zone (Tor Browser does this too), though UTC itself is a hint."
+    },
+    {
+     "cat": "network",
+     "id": "nw_tls",
+     "name": "Connection encryption (TLS)",
+     "status": "pass",
+     "detail": "Uses TLSv1.3 over http/2."
+    },
+    {
+     "cat": "network",
+     "id": "nw_ech",
+     "name": "Site name hidden from your ISP (ECH)",
+     "status": "pass",
+     "detail": "The browser encrypted the name of the site it was connecting to (Encrypted Client Hello)."
+    },
+    {
+     "cat": "network",
+     "id": "nw_dns",
+     "name": "DNS leak (who sees the sites you look up)",
+     "status": "pass",
+     "detail": "Your lookups go through the same network as your connection (normally your VPN), so your internet provider can’t see them.Your connection: 20.51.119.83 · AS8075 Microsoft Corporation · USADNS servers that did your lookups: 13.66.137.111 · AS8075 Microsoft Corporation · USA13.66.137.156 · AS8075 Microsoft Corporation · USA13.66.137.88 · AS8075 Microsoft Corporation · USA13.66.150.152 · AS8075 Microsoft Corporation · USA13.66.151.45 · AS8075 Microsoft Corporation · USA13.66.151.70 · AS8075 Microsoft Corporation · USA13.66.151.90 · AS8075 Microsoft Corporation · USA40.78.240.100 · AS8075 Microsoft Corporation · USA40.78.249.136 · AS8075 Microsoft Corporation · USA40.78.249.164 · AS8075 Microsoft Corporation · USA40.78.249.179 · AS8075 Microsoft Corporation · USA52.233.96.0 · AS8075 Microsoft Corporation · USA"
+    },
+    {
+     "cat": "network",
+     "id": "nw_headers",
+     "name": "What the browser tells every site",
+     "status": "info",
+     "detail": "Languages: en-US,en;q=0.9Privacy signal (Sec-GPC): not sentClient Hints sent automatically: Sec-Ch-Ua, Sec-Ch-Ua-Mobile, Sec-Ch-Ua-PlatformUser agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+    },
+    {
+     "cat": "network",
+     "id": "nw_tlsfp",
+     "name": "Connection fingerprint (TLS)",
+     "status": "info",
+     "detail": "Fingerprint e74fe78751a9 · TLSv1.3 · HTTP/3. Every connection your browser makes carries this, even with no cookies or scripts. It is the same for everyone on the same browser version, so it doesn’t single you out, but it gives away a browser that pretends to be another one. Compare it across browsers in the Compare tab."
+    },
+    {
+     "cat": "tx",
+     "id": "tx_payreq",
+     "name": "Payment Request API",
+     "status": "info",
+     "detail": "Available. Sites can open the browser’s own payment sheet; card details stay with the browser until you approve."
+    },
+    {
+     "cat": "tx",
+     "id": "tx_passkey",
+     "name": "Passkeys and Touch ID",
+     "status": "info",
+     "detail": "No built-in passkey support reported."
+    },
+    {
+     "cat": "tx",
+     "id": "tx_https",
+     "name": "Form submissions encrypted",
+     "status": "pass",
+     "detail": "Forms on this page would be sent over HTTPS."
+    },
+    {
+     "cat": "tx",
+     "id": "tx_credapi",
+     "name": "Password manager API",
+     "status": "info",
+     "detail": "Sites can ask the browser for a saved password (only with your approval)."
+    },
+    {
+     "cat": "tracking",
+     "id": "xs_cookie",
+     "name": "Cross-site: third-party cookie",
+     "status": "fail",
+     "detail": "Shared: the tracker saved an ID on this site and read the same ID on a different site. It can follow you between sites."
+    },
+    {
+     "cat": "tracking",
+     "id": "xs_storage",
+     "name": "Cross-site: local storage",
+     "status": "fail",
+     "detail": "Shared: the tracker saved an ID on this site and read the same ID on a different site. It can follow you between sites."
+    },
+    {
+     "cat": "tracking",
+     "id": "xs_idb",
+     "name": "Cross-site: IndexedDB",
+     "status": "fail",
+     "detail": "Shared: the tracker saved an ID on this site and read the same ID on a different site. It can follow you between sites."
+    },
+    {
+     "cat": "tracking",
+     "id": "xs_cache",
+     "name": "Cross-site: Cache Storage",
+     "status": "fail",
+     "detail": "Shared: the tracker saved an ID on this site and read the same ID on a different site. It can follow you between sites."
+    }
+   ]
+  },
+  {
+   "tool": "privacy-check",
+   "version": "159.0.0.0",
+   "browser": "Edge",
+   "mode": "Normal window",
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+   "date": "2026-12-17T22:12:06.530Z",
+   "fingerprintId": "4028 9e72 ce3c",
+   "score": "61",
+   "results": [
+    {
+     "cat": "wipe",
+     "id": "wipe_cookie_persist",
+     "name": "Saved cookie (1-year expiry)",
+     "status": "fail",
+     "detail": "Survived. Found marker hazel-fjord-5139."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_cookie_session",
+     "name": "Session cookie",
+     "status": "pass",
+     "detail": "Wiped. No marker left."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_localStorage",
+     "name": "Local storage",
+     "status": "fail",
+     "detail": "Survived. Found marker hazel-fjord-5139."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_sessionStorage",
+     "name": "Session storage",
+     "status": "pass",
+     "detail": "Wiped. No marker left."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_indexedDB",
+     "name": "IndexedDB database",
+     "status": "fail",
+     "detail": "Survived. Found marker hazel-fjord-5139."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_cacheStorage",
+     "name": "Cache Storage",
+     "status": "fail",
+     "detail": "Survived. Found marker hazel-fjord-5139."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_opfs",
+     "name": "Private file system",
+     "status": "fail",
+     "detail": "Survived. Found marker hazel-fjord-5139."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_serviceWorker",
+     "name": "Service worker",
+     "status": "fail",
+     "detail": "Survived. Found marker hazel-fjord-5139."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_windowName",
+     "name": "Tab name (window.name)",
+     "status": "pass",
+     "detail": "Wiped. No marker left."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_etag",
+     "name": "Third-party cache (ETag supercookie)",
+     "status": "fail",
+     "detail": "Survived. Found marker hazel-fjord-5139."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_httpCache",
+     "name": "Web page cache",
+     "status": "fail",
+     "detail": "Survived. Found marker cached copy of marker.txt."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_nameless",
+     "name": "Nameless cookie disguised as __Host-",
+     "status": "pass",
+     "detail": "Rejected. A nameless cookie could not imitate a __Host- cookie."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_host_nosec",
+     "name": "__Host- cookie without “Secure”",
+     "status": "pass",
+     "detail": "Rejected, as the rules require."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_host_domain",
+     "name": "__Host- cookie with a Domain",
+     "status": "pass",
+     "detail": "Rejected, as the rules require."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_host_root",
+     "name": "Correct __Host- cookie (control)",
+     "status": "pass",
+     "detail": "A correctly formed __Host- cookie works, so the refusals here are real protections, not just cookies being off."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_secure_nosec",
+     "name": "__Secure- cookie without “Secure”",
+     "status": "pass",
+     "detail": "Rejected, as the rules require."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_lowercase",
+     "name": "Lower-case “__host-” prefix",
+     "status": "pass",
+     "detail": "Rejected. The browser checks the prefix in any letter case."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_unicode",
+     "name": "Hidden-space prefix trick",
+     "status": "warn",
+     "detail": "Accepted a cookie whose name starts with an invisible space followed by a protected prefix. Servers that trim spaces will read it as a real protected cookie."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_suffix",
+     "name": "Cookie for every site on github.io",
+     "status": "pass",
+     "detail": "Rejected. Shared hosting domains are protected."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_thirdparty",
+     "name": "Third-party cookies",
+     "status": "fail",
+     "detail": "This page made another site (httpbin.org) store a cookie and send it back. Ad networks use exactly this to follow you from site to site."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_enabled",
+     "name": "Cookies switched on",
+     "status": "info",
+     "detail": "Yes."
+    },
+    {
+     "cat": "history",
+     "id": "hi_visited",
+     "name": "Visited-link sniffing",
+     "status": "pass",
+     "detail": "The browser hides whether a link was visited."
+    },
+    {
+     "cat": "history",
+     "id": "hi_length",
+     "name": "Tab history length",
+     "status": "info",
+     "detail": "This tab reports 2 page(s) in its back/forward list."
+    },
+    {
+     "cat": "history",
+     "id": "hi_referrer",
+     "name": "Where you came from",
+     "status": "pass",
+     "detail": "No referrer was sent to this page (or you typed the address)."
+    },
+    {
+     "cat": "history",
+     "id": "hi_opener",
+     "name": "Link to the page that opened this one",
+     "status": "pass",
+     "detail": "No link back to the opening page."
+    },
+    {
+     "cat": "history",
+     "id": "hi_navtype",
+     "name": "How this page was opened",
+     "status": "info",
+     "detail": "Navigation type: navigate. “back_forward” after a restart means the browser restored your tabs."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_canvas",
+     "name": "Canvas fingerprint",
+     "status": "warn",
+     "detail": "Stable drawing fingerprint e39f77e3a05e77d4. It is the same every time this browser draws the test image."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_webgl",
+     "name": "Graphics card name",
+     "status": "warn",
+     "detail": "Reported as ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) (vendor Google Inc. (Google))."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_audio",
+     "name": "Audio fingerprint",
+     "status": "warn",
+     "detail": "Stable value 124.0434777670."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_fonts",
+     "name": "Installed fonts visible",
+     "status": "pass",
+     "detail": "This page could detect 3 of 55 test fonts. Courier New, DejaVu Sans, Liberation Sans"
+    },
+    {
+     "cat": "fp",
+     "id": "fp_uach",
+     "name": "Detailed device info (Client Hints)",
+     "status": "warn",
+     "detail": "Any script can ask for: Linux · x86 · 64."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_env",
+     "name": "Basic device details",
+     "status": "info",
+     "detail": "Screen 1280×900 @1x, 24-bit · CPU cores 4 · Memory 16 GB · Time zone UTC · Languages en-US, en"
+    },
+    {
+     "cat": "fp",
+     "id": "fp_media",
+     "name": "Cameras and microphones",
+     "status": "info",
+     "detail": "Counts only: 0 camera(s), 0 mic(s), 0 speaker(s). Names are hidden."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_webgpu",
+     "name": "WebGPU graphics details",
+     "status": "pass",
+     "detail": "No adapter was given to this page."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_voices",
+     "name": "Text-to-speech voices",
+     "status": "info",
+     "detail": "0 voice(s) visible."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_kbd",
+     "name": "Keyboard layout",
+     "status": "warn",
+     "detail": "Readable: qwyz;[."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_lies",
+     "name": "Fake fingerprint detection",
+     "status": "pass",
+     "detail": "No contradictions found. Whatever this browser reports, it reports consistently."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_block",
+     "name": "Tracker and ad blocking",
+     "status": "fail",
+     "detail": "Blocked 0 of 14 trackers.❌ reachable Google Analytics❌ reachable Google Tag Manager❌ reachable DoubleClick ads❌ reachable Facebook Pixel❌ reachable Microsoft Bing Ads❌ reachable Microsoft Clarity❌ reachable Hotjar❌ reachable comScore❌ reachable Criteo❌ reachable Taboola❌ reachable TikTok Pixel❌ reachable ExoClick (adult ads)❌ reachable TrafficJunky (adult ads)❌ reachable Amazon ads"
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_gpc",
+     "name": "Global Privacy Control signal",
+     "status": "warn",
+     "detail": "Not sent."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_dnt",
+     "name": "Do Not Track signal",
+     "status": "info",
+     "detail": "Off. That is fine: DNT is retired and mostly ignored."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_webrtc",
+     "name": "WebRTC IP address leak",
+     "status": "info",
+     "detail": "Local address hidden behind a random .local name (good).Your public IP as seen by WebRTC: 20.51.119.83. If you use a VPN, this should be the VPN’s address. If it is your home address, the VPN is leaking."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_perms",
+     "name": "Permissions already granted to this site",
+     "status": "pass",
+     "detail": "None."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_quota",
+     "name": "Storage quota visible to sites",
+     "status": "info",
+     "detail": "About 10,240 MB. Private windows in some browsers report a much smaller number, which lets sites guess you are in private mode."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_battery",
+     "name": "Battery status exposed",
+     "status": "warn",
+     "detail": "Sites can read your battery level and charging state."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_sandbox",
+     "name": "Built-in ad tracking features",
+     "status": "pass",
+     "detail": "None of the browser-level ad tracking features are present."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_timer",
+     "name": "High-precision timer",
+     "status": "pass",
+     "detail": "Smallest step a page can measure: about 100 µs. Coarse enough to blunt timing attacks."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_gpc_header",
+     "name": "Sec-GPC sent with requests",
+     "status": "info",
+     "detail": "No."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_scripts",
+     "name": "Real tracker scripts",
+     "status": "fail",
+     "detail": "Stopped 0 of 10 tracker scripts.❌ ran: Google Analytics❌ ran: Google Publisher Tag (ads)❌ ran: Google AdSense❌ ran: Facebook Pixel❌ ran: Microsoft Bing Ads❌ ran: Twitter/X ads❌ ran: LinkedIn Insight❌ ran: Mixpanel❌ ran: Amazon ads❌ ran: Criteo"
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_cname",
+     "name": "Disguised trackers (CNAME cloaking)",
+     "status": "fail",
+     "detail": "Blocked 0 of 6.❌ reachable smetrics.cnn.com❌ reachable smetrics.target.com❌ reachable smetrics.bestbuy.com❌ reachable smetrics.marriott.com❌ reachable smetrics.samsung.com❌ reachable smetrics.delta.com"
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_adhide",
+     "name": "Ad spaces hidden",
+     "status": "info",
+     "detail": "No ad spaces were hidden. That’s normal without an ad blocker; it only affects how tidy pages look."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_https",
+     "name": "Secure connection",
+     "status": "pass",
+     "detail": "This page is on HTTPS."
+    },
+    {
+     "cat": "network",
+     "id": "nw_ip",
+     "name": "Your public IP address",
+     "status": "info",
+     "detail": "Websites see 20.51.119.83 in country US. With a VPN on, this should be the VPN server, not your home connection."
+    },
+    {
+     "cat": "network",
+     "id": "nw_ipv6",
+     "name": "IPv6 address",
+     "status": "pass",
+     "detail": "No IPv6 address leaked."
+    },
+    {
+     "cat": "network",
+     "id": "nw_rtcmatch",
+     "name": "WebRTC shows the same IP",
+     "status": "pass",
+     "detail": "WebRTC and normal requests show the same address."
+    },
+    {
+     "cat": "network",
+     "id": "nw_geo",
+     "name": "Time zone matches IP location",
+     "status": "pass",
+     "detail": "IP country US · browser time zone UTC · language en-US. The browser reports UTC, which hides your real zone (Tor Browser does this too), though UTC itself is a hint."
+    },
+    {
+     "cat": "network",
+     "id": "nw_tls",
+     "name": "Connection encryption (TLS)",
+     "status": "pass",
+     "detail": "Uses TLSv1.3 over http/2."
+    },
+    {
+     "cat": "network",
+     "id": "nw_ech",
+     "name": "Site name hidden from your ISP (ECH)",
+     "status": "pass",
+     "detail": "The browser encrypted the name of the site it was connecting to (Encrypted Client Hello)."
+    },
+    {
+     "cat": "network",
+     "id": "nw_dns",
+     "name": "DNS leak (who sees the sites you look up)",
+     "status": "pass",
+     "detail": "Your lookups go through the same network as your connection (normally your VPN), so your internet provider can’t see them.Your connection: 20.51.119.83 · AS8075 Microsoft Corporation · USADNS servers that did your lookups: 13.66.137.111 · AS8075 Microsoft Corporation · USA13.66.137.156 · AS8075 Microsoft Corporation · USA13.66.137.88 · AS8075 Microsoft Corporation · USA13.66.150.152 · AS8075 Microsoft Corporation · USA13.66.151.45 · AS8075 Microsoft Corporation · USA13.66.151.70 · AS8075 Microsoft Corporation · USA13.66.151.90 · AS8075 Microsoft Corporation · USA20.83.194.8 · AS8075 Microsoft Corporation · USA40.78.240.79 · AS8075 Microsoft Corporation · USA40.78.249.136 · AS8075 Microsoft Corporation · USA52.233.96.72 · AS8075 Microsoft Corporation · USA"
+    },
+    {
+     "cat": "network",
+     "id": "nw_headers",
+     "name": "What the browser tells every site",
+     "status": "info",
+     "detail": "Languages: en-US,en;q=0.9Privacy signal (Sec-GPC): not sentClient Hints sent automatically: Sec-Ch-Ua, Sec-Ch-Ua-Mobile, Sec-Ch-Ua-PlatformUser agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+    },
+    {
+     "cat": "network",
+     "id": "nw_tlsfp",
+     "name": "Connection fingerprint (TLS)",
+     "status": "info",
+     "detail": "Fingerprint e74fe78751a9 · TLSv1.3 · HTTP/3. Every connection your browser makes carries this, even with no cookies or scripts. It is the same for everyone on the same browser version, so it doesn’t single you out, but it gives away a browser that pretends to be another one. Compare it across browsers in the Compare tab."
+    },
+    {
+     "cat": "tx",
+     "id": "tx_payreq",
+     "name": "Payment Request API",
+     "status": "info",
+     "detail": "Available. Sites can open the browser’s own payment sheet; card details stay with the browser until you approve."
+    },
+    {
+     "cat": "tx",
+     "id": "tx_passkey",
+     "name": "Passkeys and Touch ID",
+     "status": "info",
+     "detail": "No built-in passkey support reported."
+    },
+    {
+     "cat": "tx",
+     "id": "tx_https",
+     "name": "Form submissions encrypted",
+     "status": "pass",
+     "detail": "Forms on this page would be sent over HTTPS."
+    },
+    {
+     "cat": "tx",
+     "id": "tx_credapi",
+     "name": "Password manager API",
+     "status": "info",
+     "detail": "Sites can ask the browser for a saved password (only with your approval)."
+    },
+    {
+     "cat": "tracking",
+     "id": "xs_cookie",
+     "name": "Cross-site: third-party cookie",
+     "status": "fail",
+     "detail": "Shared: the tracker saved an ID on this site and read the same ID on a different site. It can follow you between sites."
+    },
+    {
+     "cat": "tracking",
+     "id": "xs_storage",
+     "name": "Cross-site: local storage",
+     "status": "fail",
+     "detail": "Shared: the tracker saved an ID on this site and read the same ID on a different site. It can follow you between sites."
+    },
+    {
+     "cat": "tracking",
+     "id": "xs_idb",
+     "name": "Cross-site: IndexedDB",
+     "status": "fail",
+     "detail": "Shared: the tracker saved an ID on this site and read the same ID on a different site. It can follow you between sites."
+    },
+    {
+     "cat": "tracking",
+     "id": "xs_cache",
+     "name": "Cross-site: Cache Storage",
+     "status": "fail",
+     "detail": "Shared: the tracker saved an ID on this site and read the same ID on a different site. It can follow you between sites."
+    }
+   ]
+  },
+  {
+   "tool": "privacy-check",
+   "version": "162.0",
+   "browser": "Firefox",
+   "mode": "Normal window",
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0",
+   "date": "2026-12-17T22:12:36.947Z",
+   "fingerprintId": "98f7 0811 d93c",
+   "score": "64",
+   "results": [
+    {
+     "cat": "wipe",
+     "id": "wipe_cookie_persist",
+     "name": "Saved cookie (1-year expiry)",
+     "status": "fail",
+     "detail": "Survived. Found marker raven-tundra-9719."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_cookie_session",
+     "name": "Session cookie",
+     "status": "pass",
+     "detail": "Wiped. No marker left."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_localStorage",
+     "name": "Local storage",
+     "status": "fail",
+     "detail": "Survived. Found marker raven-tundra-9719."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_sessionStorage",
+     "name": "Session storage",
+     "status": "pass",
+     "detail": "Wiped. No marker left."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_indexedDB",
+     "name": "IndexedDB database",
+     "status": "fail",
+     "detail": "Survived. Found marker raven-tundra-9719."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_cacheStorage",
+     "name": "Cache Storage",
+     "status": "fail",
+     "detail": "Survived. Found marker raven-tundra-9719."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_opfs",
+     "name": "Private file system",
+     "status": "fail",
+     "detail": "Survived. Found marker raven-tundra-9719."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_serviceWorker",
+     "name": "Service worker",
+     "status": "fail",
+     "detail": "Survived. Found marker raven-tundra-9719."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_windowName",
+     "name": "Tab name (window.name)",
+     "status": "pass",
+     "detail": "Wiped. No marker left."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_etag",
+     "name": "Third-party cache (ETag supercookie)",
+     "status": "fail",
+     "detail": "Survived. Found marker raven-tundra-9719."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_httpCache",
+     "name": "Web page cache",
+     "status": "fail",
+     "detail": "Survived. Found marker cached copy of marker.txt."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_nameless",
+     "name": "Nameless cookie disguised as __Host-",
+     "status": "pass",
+     "detail": "Rejected. A nameless cookie could not imitate a __Host- cookie."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_host_nosec",
+     "name": "__Host- cookie without “Secure”",
+     "status": "pass",
+     "detail": "Rejected, as the rules require."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_host_domain",
+     "name": "__Host- cookie with a Domain",
+     "status": "pass",
+     "detail": "Rejected, as the rules require."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_host_root",
+     "name": "Correct __Host- cookie (control)",
+     "status": "pass",
+     "detail": "A correctly formed __Host- cookie works, so the refusals here are real protections, not just cookies being off."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_secure_nosec",
+     "name": "__Secure- cookie without “Secure”",
+     "status": "pass",
+     "detail": "Rejected, as the rules require."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_lowercase",
+     "name": "Lower-case “__host-” prefix",
+     "status": "pass",
+     "detail": "Rejected. The browser checks the prefix in any letter case."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_unicode",
+     "name": "Hidden-space prefix trick",
+     "status": "warn",
+     "detail": "Accepted a cookie whose name starts with an invisible space followed by a protected prefix. Servers that trim spaces will read it as a real protected cookie."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_suffix",
+     "name": "Cookie for every site on github.io",
+     "status": "pass",
+     "detail": "Rejected. Shared hosting domains are protected."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_thirdparty",
+     "name": "Third-party cookies",
+     "status": "fail",
+     "detail": "This page made another site (httpbin.org) store a cookie and send it back. Ad networks use exactly this to follow you from site to site."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_enabled",
+     "name": "Cookies switched on",
+     "status": "info",
+     "detail": "Yes."
+    },
+    {
+     "cat": "history",
+     "id": "hi_visited",
+     "name": "Visited-link sniffing",
+     "status": "pass",
+     "detail": "The browser hides whether a link was visited."
+    },
+    {
+     "cat": "history",
+     "id": "hi_length",
+     "name": "Tab history length",
+     "status": "info",
+     "detail": "This tab reports 1 page(s) in its back/forward list."
+    },
+    {
+     "cat": "history",
+     "id": "hi_referrer",
+     "name": "Where you came from",
+     "status": "pass",
+     "detail": "No referrer was sent to this page (or you typed the address)."
+    },
+    {
+     "cat": "history",
+     "id": "hi_opener",
+     "name": "Link to the page that opened this one",
+     "status": "pass",
+     "detail": "No link back to the opening page."
+    },
+    {
+     "cat": "history",
+     "id": "hi_navtype",
+     "name": "How this page was opened",
+     "status": "info",
+     "detail": "Navigation type: navigate. “back_forward” after a restart means the browser restored your tabs."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_canvas",
+     "name": "Canvas fingerprint",
+     "status": "warn",
+     "detail": "Stable drawing fingerprint 33b307583909699b. It is the same every time this browser draws the test image."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_webgl",
+     "name": "Graphics card name",
+     "status": "warn",
+     "detail": "Reported as llvmpipe, or similar (vendor Mesa)."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_audio",
+     "name": "Audio fingerprint",
+     "status": "warn",
+     "detail": "Stable value 35.7499632426."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_fonts",
+     "name": "Installed fonts visible",
+     "status": "pass",
+     "detail": "This page could detect 3 of 55 test fonts. Courier New, DejaVu Sans, Liberation Sans"
+    },
+    {
+     "cat": "fp",
+     "id": "fp_uach",
+     "name": "Detailed device info (Client Hints)",
+     "status": "pass",
+     "detail": "Not available to scripts."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_env",
+     "name": "Basic device details",
+     "status": "info",
+     "detail": "Screen 1280×1024 @1x, 24-bit · CPU cores 4 · Memory hidden · Time zone UTC · Languages en-US, en"
+    },
+    {
+     "cat": "fp",
+     "id": "fp_media",
+     "name": "Cameras and microphones",
+     "status": "info",
+     "detail": "Counts only: 0 camera(s), 0 mic(s), 0 speaker(s). Names are hidden."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_webgpu",
+     "name": "WebGPU graphics details",
+     "status": "pass",
+     "detail": "WebGPU is not available."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_voices",
+     "name": "Text-to-speech voices",
+     "status": "info",
+     "detail": "0 voice(s) visible."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_kbd",
+     "name": "Keyboard layout",
+     "status": "pass",
+     "detail": "Hidden."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_lies",
+     "name": "Fake fingerprint detection",
+     "status": "pass",
+     "detail": "No contradictions found. Whatever this browser reports, it reports consistently."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_block",
+     "name": "Tracker and ad blocking",
+     "status": "fail",
+     "detail": "Blocked 0 of 14 trackers.❌ reachable Google Analytics❌ reachable Google Tag Manager❌ reachable DoubleClick ads❌ reachable Facebook Pixel❌ reachable Microsoft Bing Ads❌ reachable Microsoft Clarity❌ reachable Hotjar❌ reachable comScore❌ reachable Criteo❌ reachable Taboola❌ reachable TikTok Pixel❌ reachable ExoClick (adult ads)❌ reachable TrafficJunky (adult ads)❌ reachable Amazon ads"
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_gpc",
+     "name": "Global Privacy Control signal",
+     "status": "warn",
+     "detail": "Not sent."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_dnt",
+     "name": "Do Not Track signal",
+     "status": "info",
+     "detail": "Off. That is fine: DNT is retired and mostly ignored."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_webrtc",
+     "name": "WebRTC IP address leak",
+     "status": "info",
+     "detail": "Local address hidden behind a random .local name (good).Your public IP as seen by WebRTC: 20.51.119.83. If you use a VPN, this should be the VPN’s address. If it is your home address, the VPN is leaking."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_perms",
+     "name": "Permissions already granted to this site",
+     "status": "pass",
+     "detail": "None."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_quota",
+     "name": "Storage quota visible to sites",
+     "status": "info",
+     "detail": "About 10,240 MB. Private windows in some browsers report a much smaller number, which lets sites guess you are in private mode."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_battery",
+     "name": "Battery status exposed",
+     "status": "pass",
+     "detail": "Hidden."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_sandbox",
+     "name": "Built-in ad tracking features",
+     "status": "pass",
+     "detail": "None of the browser-level ad tracking features are present."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_timer",
+     "name": "High-precision timer",
+     "status": "pass",
+     "detail": "Smallest step a page can measure: about 1000 µs. Coarse enough to blunt timing attacks."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_gpc_header",
+     "name": "Sec-GPC sent with requests",
+     "status": "info",
+     "detail": "No."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_scripts",
+     "name": "Real tracker scripts",
+     "status": "fail",
+     "detail": "Stopped 0 of 10 tracker scripts.❌ ran: Google Analytics❌ ran: Google Publisher Tag (ads)❌ ran: Google AdSense❌ ran: Facebook Pixel❌ ran: Microsoft Bing Ads❌ ran: Twitter/X ads❌ ran: LinkedIn Insight❌ ran: Mixpanel❌ ran: Amazon ads❌ ran: Criteo"
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_cname",
+     "name": "Disguised trackers (CNAME cloaking)",
+     "status": "fail",
+     "detail": "Blocked 0 of 6.❌ reachable smetrics.cnn.com❌ reachable smetrics.target.com❌ reachable smetrics.bestbuy.com❌ reachable smetrics.marriott.com❌ reachable smetrics.samsung.com❌ reachable smetrics.delta.com"
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_adhide",
+     "name": "Ad spaces hidden",
+     "status": "info",
+     "detail": "No ad spaces were hidden. That’s normal without an ad blocker; it only affects how tidy pages look."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_https",
+     "name": "Secure connection",
+     "status": "pass",
+     "detail": "This page is on HTTPS."
+    },
+    {
+     "cat": "network",
+     "id": "nw_ip",
+     "name": "Your public IP address",
+     "status": "info",
+     "detail": "Websites see 20.51.119.83 in country US. With a VPN on, this should be the VPN server, not your home connection."
+    },
+    {
+     "cat": "network",
+     "id": "nw_ipv6",
+     "name": "IPv6 address",
+     "status": "pass",
+     "detail": "No IPv6 address leaked."
+    },
+    {
+     "cat": "network",
+     "id": "nw_rtcmatch",
+     "name": "WebRTC shows the same IP",
+     "status": "pass",
+     "detail": "WebRTC and normal requests show the same address."
+    },
+    {
+     "cat": "network",
+     "id": "nw_geo",
+     "name": "Time zone matches IP location",
+     "status": "pass",
+     "detail": "IP country US · browser time zone UTC · language en-US. The browser reports UTC, which hides your real zone (Tor Browser does this too), though UTC itself is a hint."
+    },
+    {
+     "cat": "network",
+     "id": "nw_tls",
+     "name": "Connection encryption (TLS)",
+     "status": "pass",
+     "detail": "Uses TLSv1.3 over http/2."
+    },
+    {
+     "cat": "network",
+     "id": "nw_ech",
+     "name": "Site name hidden from your ISP (ECH)",
+     "status": "pass",
+     "detail": "The browser encrypted the name of the site it was connecting to (Encrypted Client Hello)."
+    },
+    {
+     "cat": "network",
+     "id": "nw_dns",
+     "name": "DNS leak (who sees the sites you look up)",
+     "status": "pass",
+     "detail": "Your lookups go through the same network as your connection (normally your VPN), so your internet provider can’t see them.Your connection: 20.51.119.83 · AS8075 Microsoft Corporation · USADNS servers that did your lookups: 13.66.137.111 · AS8075 Microsoft Corporation · USA13.66.137.156 · AS8075 Microsoft Corporation · USA13.66.137.88 · AS8075 Microsoft Corporation · USA13.66.150.152 · AS8075 Microsoft Corporation · USA13.66.151.20 · AS8075 Microsoft Corporation · USA13.66.151.45 · AS8075 Microsoft Corporation · USA13.66.151.90 · AS8075 Microsoft Corporation · USA20.83.194.61 · AS8075 Microsoft Corporation · USA20.83.194.8 · AS8075 Microsoft Corporation · USA20.83.194.83 · AS8075 Microsoft Corporation · USA40.78.240.100 · AS8075 Microsoft Corporation · USA40.78.240.79 · AS8075 Microsoft Corporation · USA40.78.249.136 · AS8075 Microsoft Corporation · USA40.78.249.164 · AS8075 Microsoft Corporation · USA40.78.249.179 · AS8075 Microsoft Corporation · USA52.233.96.0 · AS8075 Microsoft Corporation · USA52.233.96.72 · AS8075 Microsoft Corporation · USA"
+    },
+    {
+     "cat": "network",
+     "id": "nw_headers",
+     "name": "What the browser tells every site",
+     "status": "info",
+     "detail": "Languages: en-US,en;q=0.9Privacy signal (Sec-GPC): not sentNo Client Hints sent automatically.User agent: Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0"
+    },
+    {
+     "cat": "network",
+     "id": "nw_tlsfp",
+     "name": "Connection fingerprint (TLS)",
+     "status": "info",
+     "detail": "Fingerprint 0fe143058c15 · TLSv1.3 · HTTP/3. Every connection your browser makes carries this, even with no cookies or scripts. It is the same for everyone on the same browser version, so it doesn’t single you out, but it gives away a browser that pretends to be another one. Compare it across browsers in the Compare tab."
+    },
+    {
+     "cat": "tx",
+     "id": "tx_payreq",
+     "name": "Payment Request API",
+     "status": "info",
+     "detail": "Not available."
+    },
+    {
+     "cat": "tx",
+     "id": "tx_passkey",
+     "name": "Passkeys and Touch ID",
+     "status": "info",
+     "detail": "No built-in passkey support reported."
+    },
+    {
+     "cat": "tx",
+     "id": "tx_https",
+     "name": "Form submissions encrypted",
+     "status": "pass",
+     "detail": "Forms on this page would be sent over HTTPS."
+    },
+    {
+     "cat": "tracking",
+     "id": "xs_cookie",
+     "name": "Cross-site: third-party cookie",
+     "status": "fail",
+     "detail": "Shared: the tracker saved an ID on this site and read the same ID on a different site. It can follow you between sites."
+    },
+    {
+     "cat": "tracking",
+     "id": "xs_storage",
+     "name": "Cross-site: local storage",
+     "status": "fail",
+     "detail": "Shared: the tracker saved an ID on this site and read the same ID on a different site. It can follow you between sites."
+    },
+    {
+     "cat": "tracking",
+     "id": "xs_idb",
+     "name": "Cross-site: IndexedDB",
+     "status": "fail",
+     "detail": "Shared: the tracker saved an ID on this site and read the same ID on a different site. It can follow you between sites."
+    },
+    {
+     "cat": "tracking",
+     "id": "xs_cache",
+     "name": "Cross-site: Cache Storage",
+     "status": "fail",
+     "detail": "Shared: the tracker saved an ID on this site and read the same ID on a different site. It can follow you between sites."
+    }
+   ]
+  },
+  {
+   "tool": "privacy-check",
+   "version": "27.2",
+   "browser": "Safari engine (WebKit)",
+   "mode": "Normal window",
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "date": "2026-12-17T22:13:01.391Z",
+   "fingerprintId": "268d c522 7008",
+   "score": "71",
+   "results": [
+    {
+     "cat": "wipe",
+     "id": "wipe_cookie_persist",
+     "name": "Saved cookie (1-year expiry)",
+     "status": "fail",
+     "detail": "Survived. Found marker raven-quartz-5949."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_cookie_session",
+     "name": "Session cookie",
+     "status": "pass",
+     "detail": "Wiped. No marker left."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_localStorage",
+     "name": "Local storage",
+     "status": "fail",
+     "detail": "Survived. Found marker raven-quartz-5949."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_sessionStorage",
+     "name": "Session storage",
+     "status": "pass",
+     "detail": "Wiped. No marker left."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_indexedDB",
+     "name": "IndexedDB database",
+     "status": "fail",
+     "detail": "Survived. Found marker raven-quartz-5949."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_cacheStorage",
+     "name": "Cache Storage",
+     "status": "fail",
+     "detail": "Survived. Found marker raven-quartz-5949."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_opfs",
+     "name": "Private file system",
+     "status": "fail",
+     "detail": "Survived. Found marker raven-quartz-5949."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_serviceWorker",
+     "name": "Service worker",
+     "status": "fail",
+     "detail": "Survived. Found marker raven-quartz-5949."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_windowName",
+     "name": "Tab name (window.name)",
+     "status": "pass",
+     "detail": "Wiped. No marker left."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_etag",
+     "name": "Third-party cache (ETag supercookie)",
+     "status": "fail",
+     "detail": "Survived. Found marker raven-quartz-5949."
+    },
+    {
+     "cat": "wipe",
+     "id": "wipe_httpCache",
+     "name": "Web page cache",
+     "status": "fail",
+     "detail": "Survived. Found marker cached copy of marker.txt."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_nameless",
+     "name": "Nameless cookie disguised as __Host-",
+     "status": "pass",
+     "detail": "Rejected. A nameless cookie could not imitate a __Host- cookie."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_host_nosec",
+     "name": "__Host- cookie without “Secure”",
+     "status": "pass",
+     "detail": "Rejected, as the rules require."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_host_domain",
+     "name": "__Host- cookie with a Domain",
+     "status": "pass",
+     "detail": "Rejected, as the rules require."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_host_root",
+     "name": "Correct __Host- cookie (control)",
+     "status": "pass",
+     "detail": "A correctly formed __Host- cookie works, so the refusals here are real protections, not just cookies being off."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_secure_nosec",
+     "name": "__Secure- cookie without “Secure”",
+     "status": "pass",
+     "detail": "Rejected, as the rules require."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_lowercase",
+     "name": "Lower-case “__host-” prefix",
+     "status": "pass",
+     "detail": "Rejected. The browser checks the prefix in any letter case."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_unicode",
+     "name": "Hidden-space prefix trick",
+     "status": "warn",
+     "detail": "Accepted a cookie whose name starts with an invisible space followed by a protected prefix. Servers that trim spaces will read it as a real protected cookie."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_suffix",
+     "name": "Cookie for every site on github.io",
+     "status": "pass",
+     "detail": "Rejected. Shared hosting domains are protected."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_thirdparty",
+     "name": "Third-party cookies",
+     "status": "pass",
+     "detail": "Blocked. Another site could not store a cookie while you were on this page."
+    },
+    {
+     "cat": "cookies",
+     "id": "ck_enabled",
+     "name": "Cookies switched on",
+     "status": "info",
+     "detail": "Yes."
+    },
+    {
+     "cat": "history",
+     "id": "hi_visited",
+     "name": "Visited-link sniffing",
+     "status": "pass",
+     "detail": "The browser hides whether a link was visited."
+    },
+    {
+     "cat": "history",
+     "id": "hi_length",
+     "name": "Tab history length",
+     "status": "info",
+     "detail": "This tab reports 2 page(s) in its back/forward list."
+    },
+    {
+     "cat": "history",
+     "id": "hi_referrer",
+     "name": "Where you came from",
+     "status": "pass",
+     "detail": "No referrer was sent to this page (or you typed the address)."
+    },
+    {
+     "cat": "history",
+     "id": "hi_opener",
+     "name": "Link to the page that opened this one",
+     "status": "pass",
+     "detail": "No link back to the opening page."
+    },
+    {
+     "cat": "history",
+     "id": "hi_navtype",
+     "name": "How this page was opened",
+     "status": "info",
+     "detail": "Navigation type: navigate. “back_forward” after a restart means the browser restored your tabs."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_canvas",
+     "name": "Canvas fingerprint",
+     "status": "warn",
+     "detail": "Stable drawing fingerprint 66b8e16bb75b88d0. It is the same every time this browser draws the test image."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_webgl",
+     "name": "Graphics card name",
+     "status": "pass",
+     "detail": "Reported as Apple GPU (vendor Apple Inc.)."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_audio",
+     "name": "Audio fingerprint",
+     "status": "warn",
+     "detail": "Stable value 124.0434524377."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_fonts",
+     "name": "Installed fonts visible",
+     "status": "pass",
+     "detail": "This page could detect 3 of 55 test fonts. Courier New, DejaVu Sans, Liberation Sans"
+    },
+    {
+     "cat": "fp",
+     "id": "fp_uach",
+     "name": "Detailed device info (Client Hints)",
+     "status": "pass",
+     "detail": "Not available to scripts."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_env",
+     "name": "Basic device details",
+     "status": "info",
+     "detail": "Screen 1280×900 @1x, 24-bit · CPU cores 4 · Memory hidden · Time zone UTC · Languages C"
+    },
+    {
+     "cat": "fp",
+     "id": "fp_media",
+     "name": "Cameras and microphones",
+     "status": "info",
+     "detail": "Counts only: 1 camera(s), 1 mic(s), 0 speaker(s). Names are hidden."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_webgpu",
+     "name": "WebGPU graphics details",
+     "status": "pass",
+     "detail": "WebGPU is not available."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_voices",
+     "name": "Text-to-speech voices",
+     "status": "info",
+     "detail": "4 voice(s) visible."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_kbd",
+     "name": "Keyboard layout",
+     "status": "pass",
+     "detail": "Hidden."
+    },
+    {
+     "cat": "fp",
+     "id": "fp_lies",
+     "name": "Fake fingerprint detection",
+     "status": "warn",
+     "detail": "Contradictions a tracker can spot: UA says Mac, platform says Linux x86_64. Clumsy spoofing can make you more unique."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_block",
+     "name": "Tracker and ad blocking",
+     "status": "fail",
+     "detail": "Blocked 0 of 14 trackers.❌ reachable Google Analytics❌ reachable Google Tag Manager❌ reachable DoubleClick ads❌ reachable Facebook Pixel❌ reachable Microsoft Bing Ads❌ reachable Microsoft Clarity❌ reachable Hotjar❌ reachable comScore❌ reachable Criteo❌ reachable Taboola❌ reachable TikTok Pixel❌ reachable ExoClick (adult ads)❌ reachable TrafficJunky (adult ads)❌ reachable Amazon ads"
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_gpc",
+     "name": "Global Privacy Control signal",
+     "status": "warn",
+     "detail": "Not sent."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_dnt",
+     "name": "Do Not Track signal",
+     "status": "info",
+     "detail": "Off. That is fine: DNT is retired and mostly ignored."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_webrtc",
+     "name": "WebRTC IP address leak",
+     "status": "info",
+     "detail": "Local address hidden behind a random .local name (good).Your public IP as seen by WebRTC: 20.51.119.83. If you use a VPN, this should be the VPN’s address. If it is your home address, the VPN is leaking."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_perms",
+     "name": "Permissions already granted to this site",
+     "status": "pass",
+     "detail": "None."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_quota",
+     "name": "Storage quota visible to sites",
+     "status": "info",
+     "detail": "About 1000 MB. Private windows in some browsers report a much smaller number, which lets sites guess you are in private mode."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_battery",
+     "name": "Battery status exposed",
+     "status": "pass",
+     "detail": "Hidden."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_sandbox",
+     "name": "Built-in ad tracking features",
+     "status": "pass",
+     "detail": "None of the browser-level ad tracking features are present."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_timer",
+     "name": "High-precision timer",
+     "status": "pass",
+     "detail": "Smallest step a page can measure: about 1000 µs. Coarse enough to blunt timing attacks."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_gpc_header",
+     "name": "Sec-GPC sent with requests",
+     "status": "info",
+     "detail": "No."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_scripts",
+     "name": "Real tracker scripts",
+     "status": "fail",
+     "detail": "Stopped 0 of 10 tracker scripts.❌ ran: Google Analytics❌ ran: Google Publisher Tag (ads)❌ ran: Google AdSense❌ ran: Facebook Pixel❌ ran: Microsoft Bing Ads❌ ran: Twitter/X ads❌ ran: LinkedIn Insight❌ ran: Mixpanel❌ ran: Amazon ads❌ ran: Criteo"
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_cname",
+     "name": "Disguised trackers (CNAME cloaking)",
+     "status": "fail",
+     "detail": "Blocked 0 of 6.❌ reachable smetrics.cnn.com❌ reachable smetrics.target.com❌ reachable smetrics.bestbuy.com❌ reachable smetrics.marriott.com❌ reachable smetrics.samsung.com❌ reachable smetrics.delta.com"
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_adhide",
+     "name": "Ad spaces hidden",
+     "status": "info",
+     "detail": "No ad spaces were hidden. That’s normal without an ad blocker; it only affects how tidy pages look."
+    },
+    {
+     "cat": "tracking",
+     "id": "tr_https",
+     "name": "Secure connection",
+     "status": "pass",
+     "detail": "This page is on HTTPS."
+    },
+    {
+     "cat": "network",
+     "id": "nw_ip",
+     "name": "Your public IP address",
+     "status": "info",
+     "detail": "Websites see 20.51.119.83 in country US. With a VPN on, this should be the VPN server, not your home connection."
+    },
+    {
+     "cat": "network",
+     "id": "nw_ipv6",
+     "name": "IPv6 address",
+     "status": "pass",
+     "detail": "No IPv6 address leaked."
+    },
+    {
+     "cat": "network",
+     "id": "nw_rtcmatch",
+     "name": "WebRTC shows the same IP",
+     "status": "pass",
+     "detail": "WebRTC and normal requests show the same address."
+    },
+    {
+     "cat": "network",
+     "id": "nw_geo",
+     "name": "Time zone matches IP location",
+     "status": "pass",
+     "detail": "IP country US · browser time zone UTC · language C. The browser reports UTC, which hides your real zone (Tor Browser does this too), though UTC itself is a hint."
+    },
+    {
+     "cat": "network",
+     "id": "nw_tls",
+     "name": "Connection encryption (TLS)",
+     "status": "pass",
+     "detail": "Uses TLSv1.3 over http/2."
+    },
+    {
+     "cat": "network",
+     "id": "nw_ech",
+     "name": "Site name hidden from your ISP (ECH)",
+     "status": "warn",
+     "detail": "The site name was sent in the clear (sni=plaintext). Your ISP or Wi-Fi owner can see every site name you visit, even on HTTPS."
+    },
+    {
+     "cat": "network",
+     "id": "nw_dns",
+     "name": "DNS leak (who sees the sites you look up)",
+     "status": "pass",
+     "detail": "Your lookups go through the same network as your connection (normally your VPN), so your internet provider can’t see them.Your connection: 20.51.119.83 · AS8075 Microsoft Corporation · USADNS servers that did your lookups: 13.66.137.111 · AS8075 Microsoft Corporation · USA13.66.151.20 · AS8075 Microsoft Corporation · USA13.66.151.45 · AS8075 Microsoft Corporation · USA13.66.151.70 · AS8075 Microsoft Corporation · USA13.66.151.90 · AS8075 Microsoft Corporation · USA20.83.194.61 · AS8075 Microsoft Corporation · USA20.83.194.8 · AS8075 Microsoft Corporation · USA20.83.194.83 · AS8075 Microsoft Corporation · USA40.78.240.79 · AS8075 Microsoft Corporation · USA40.78.249.136 · AS8075 Microsoft Corporation · USA40.78.249.164 · AS8075 Microsoft Corporation · USA40.78.249.179 · AS8075 Microsoft Corporation · USA52.233.96.0 · AS8075 Microsoft Corporation · USA52.233.96.72 · AS8075 Microsoft Corporation · USA"
+    },
+    {
+     "cat": "network",
+     "id": "nw_headers",
+     "name": "What the browser tells every site",
+     "status": "info",
+     "detail": "Languages: CPrivacy signal (Sec-GPC): not sentNo Client Hints sent automatically.User agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15"
+    },
+    {
+     "cat": "network",
+     "id": "nw_tlsfp",
+     "name": "Connection fingerprint (TLS)",
+     "status": "info",
+     "detail": "Fingerprint b7b425c03f0d · TLSv1.3 · HTTP/2. Every connection your browser makes carries this, even with no cookies or scripts. It is the same for everyone on the same browser version, so it doesn’t single you out, but it gives away a browser that pretends to be another one. Compare it across browsers in the Compare tab."
+    },
+    {
+     "cat": "tx",
+     "id": "tx_payreq",
+     "name": "Payment Request API",
+     "status": "info",
+     "detail": "Not available."
+    },
+    {
+     "cat": "tx",
+     "id": "tx_passkey",
+     "name": "Passkeys and Touch ID",
+     "status": "info",
+     "detail": "No built-in passkey support reported."
+    },
+    {
+     "cat": "tx",
+     "id": "tx_https",
+     "name": "Form submissions encrypted",
+     "status": "pass",
+     "detail": "Forms on this page would be sent over HTTPS."
+    },
+    {
+     "cat": "tracking",
+     "id": "xs_cookie",
+     "name": "Cross-site: third-party cookie",
+     "status": "pass",
+     "detail": "Blocked: the tracker couldn’t even save it while embedded here."
+    },
+    {
+     "cat": "tracking",
+     "id": "xs_storage",
+     "name": "Cross-site: local storage",
+     "status": "fail",
+     "detail": "Shared: the tracker saved an ID on this site and read the same ID on a different site. It can follow you between sites."
+    },
+    {
+     "cat": "tracking",
+     "id": "xs_idb",
+     "name": "Cross-site: IndexedDB",
+     "status": "pass",
+     "detail": "Kept separate: the tracker got an empty, separate copy on the second site."
+    },
+    {
+     "cat": "tracking",
+     "id": "xs_cache",
+     "name": "Cross-site: Cache Storage",
+     "status": "pass",
+     "detail": "Kept separate: the tracker got an empty, separate copy on the second site."
+    }
+   ]
+  }
+ ]
+}
