@@ -772,8 +772,12 @@ async function probe(url){
   try {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 7000);
-    try { await fetch(url, {mode: 'no-cors', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ctl.signal}); }
+    let r;
+    try { r = await fetch(url, {mode: 'no-cors', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ctl.signal}); }
     finally { clearTimeout(timer); }
+    // A real reply from another site is always "opaque" here. Anything else was made up
+    // inside the browser (ad-blocker anti-detection does this), so nothing reached the tracker.
+    if (r && r.type !== 'opaque') return {ok: false, faked: true, ms: Math.round(performance.now() - t0)};
     return {ok: true, ms: Math.round(performance.now() - t0)};
   } catch (e) {
     return {ok: false, err: (e && e.message) || String(e), ms: Math.round(performance.now() - t0)};
@@ -785,9 +789,10 @@ async function runTracking(){
   const control = await probe('https://en.wikipedia.org/static/favicon/wikipedia.ico');
   const res = await Promise.all(TRACKERS.map(([n, u]) => probe(u).then(r => ({n, u, ...r}))));
   const reached = res.filter(r => r.ok), blocked = res.filter(r => !r.ok);
-  const list = res.map(r => `${r.ok ? '❌ reachable' : '✅ blocked'} ${esc(r.n)}`).join('<br>');
+  const faked = blocked.filter(r => r.faked).length;
+  const list = res.map(r => `${r.ok ? '❌ reachable' : r.faked ? '✅ blocked (the browser answered with an empty stand-in)' : '✅ blocked'} ${esc(r.n)}`).join('<br>');
   let status = reached.length === 0 ? 'pass' : reached.length <= 3 ? 'warn' : 'fail';
-  let detail = `Blocked <b>${blocked.length} of ${res.length}</b> trackers.<br>${list}`;
+  let detail = `Blocked <b>${blocked.length} of ${res.length}</b> trackers.${faked ? ` ${faked} of them got a made-up empty answer from the browser itself, which hides the blocking from “turn off your ad blocker” walls. Nothing was sent to them.` : ''}<br>${list}`;
   if (!control.ok){ status = 'skip'; detail = 'Could not reach a normal site either (Wikipedia), so the network may be offline or filtered. Results are not reliable.<br>' + list; }
   set(C, 'tr_block', 'Tracker and ad blocking', status, detail,
     'Chrome and Edge do not block trackers by default (Edge has a “Strict” setting). DuckDuckGo blocks most third-party trackers. A VPN or network blocker can also cause blocks.');
@@ -1207,20 +1212,31 @@ function runScriptFrame(){
     f.style.display = 'none';
     const js = `
       var list = ${JSON.stringify(SCRIPT_TRACKERS.map(t => [t[1], t[2]]))};
-      var out = [], left = list.length;
-      list.forEach(function(t, i){
+      var out = [];
+      // One at a time, so each script's new globals can be told apart. A script that "loads"
+      // but adds nothing was an empty stand-in from a blocker, so its code never ran.
+      function next(i){
+        if (i >= list.length){ parent.postMessage({pcscripts: out}, '*'); return; }
+        var t = list[i], before = Object.getOwnPropertyNames(window).length, finished = false;
         var s = document.createElement('script');
-        var done = function(st){ if (out[i]) return; var kind = ''; try { kind = eval(t[1]); } catch (e) {} out[i] = {st: st, kind: kind}; if (--left === 0) parent.postMessage({pcscripts: out}, '*'); };
-        s.onload = function(){ setTimeout(function(){ done('loaded'); }, 300); };
+        var done = function(st){
+          if (finished) return; finished = true;
+          var kind = ''; try { kind = eval(t[1]); } catch (e) {}
+          var added = Object.getOwnPropertyNames(window).length - before;
+          if (st === 'loaded' && !kind && added <= 0) kind = 'empty';
+          out[i] = {st: st, kind: kind}; next(i + 1);
+        };
+        s.onload = function(){ setTimeout(function(){ done('loaded'); }, 250); };
         s.onerror = function(){ done('blocked'); };
-        setTimeout(function(){ done('timeout'); }, 8000);
+        setTimeout(function(){ done('timeout'); }, 6000);
         s.src = t[0];
         document.head.appendChild(s);
-      });`;
+      }
+      next(0);`;
     f.srcdoc = '<!doctype html><html><head><script>' + js.replace(/<\//g, '<\\/') + '<\/script></head><body></body></html>';
     const h = e => { if (e.source === f.contentWindow && e.data && e.data.pcscripts){ removeEventListener('message', h); f.remove(); res(e.data.pcscripts); } };
     addEventListener('message', h);
-    setTimeout(() => { removeEventListener('message', h); f.remove(); res(null); }, 11000);
+    setTimeout(() => { removeEventListener('message', h); f.remove(); res(null); }, 30000);
     document.body.appendChild(f);
   });
 }
@@ -1246,7 +1262,7 @@ async function runTracking3(){
     let ran = 0, stubbed = 0;
     const lines = r.map((x, i) => {
       const name = esc(SCRIPT_TRACKERS[i][0]);
-      if (x.st === 'loaded' && x.kind === 'stub'){ stubbed++; return '✅ replaced with a harmless stand-in: ' + name; }
+      if (x.st === 'loaded' && (x.kind === 'stub' || x.kind === 'empty')){ stubbed++; return '✅ replaced with a harmless stand-in: ' + name; }
       if (x.st === 'loaded'){ ran++; return '❌ ran: ' + name; }
       return '✅ blocked: ' + name;
     });
@@ -1260,7 +1276,7 @@ async function runTracking3(){
   const cr = await Promise.all(CNAME_TRACKERS.map(h => probe('https://' + h + '/b/ss/test/1/JS-2.0?pc=' + Date.now()).then(x => ({h, ...x}))));
   const blocked = cr.filter(x => !x.ok).length;
   set(C, 'tr_cname', 'Disguised trackers (CNAME cloaking)', blocked === cr.length ? 'pass' : blocked ? 'warn' : 'fail',
-    `Blocked <b>${blocked} of ${cr.length}</b>.<br>` + cr.map(x => `${x.ok ? '❌ reachable' : '✅ blocked'} ${esc(x.h)}`).join('<br>'), whyC);
+    `Blocked <b>${blocked} of ${cr.length}</b>.<br>` + cr.map(x => `${x.ok ? '❌ reachable' : x.faked ? '✅ blocked (empty stand-in)' : '✅ blocked'} ${esc(x.h)}`).join('<br>'), whyC);
   // Ad hiding
   const a = await adBaitHidden();
   set(C, 'tr_adhide', 'Ad spaces hidden', a.hidden >= 3 ? 'pass' : a.hidden ? 'info' : 'info',
