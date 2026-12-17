@@ -1290,7 +1290,7 @@ async function runServerTls(){
   try { j = JSON.parse(await getText(SERVER + '/tls', {}, 8000)); } catch (e) {}
   if (!j || !j.tls){ set(C, 'nw_tlsfp', 'Connection fingerprint (TLS)', 'skip', 'Could not reach the Privacy Check test server.', ''); return; }
   set(C, 'nw_tlsfp', 'Connection fingerprint (TLS)', 'info',
-    `Fingerprint <code>${esc(j.fingerprint)}</code> · <code>${esc(j.tls.version || '?')}</code> · ${esc(j.tls.http || '?')} · hello ${esc(j.tls.helloLength || '?')} bytes. ` +
+    `Fingerprint <code>${esc(hash([j.tls.ciphersSha1, j.tls.keyExchange, j.tls.version, j.tls.http].join('|')).slice(0, 12))}</code> · <code>${esc(j.tls.version || '?')}</code> · ${esc(j.tls.http || '?')}. ` +
     'Every connection your browser makes carries this, even with no cookies or scripts. It is the same for everyone on the same browser version, so it doesn’t single you out, but it gives away a browser that pretends to be another one. Compare it across browsers in the Compare tab.',
     'Anti-bot and tracking firms read this from the first packet of every connection (the idea behind JA3/JA4).');
 }
