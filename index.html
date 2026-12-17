@@ -46,6 +46,7 @@ section.on{display:block}
 .name{font-weight:600}
 .detail{font-size:14px;word-break:break-word}
 .why{font-size:13px;color:var(--muted)}
+.fix{font-size:13px;margin-top:4px;padding:6px 8px;background:#eef5ee;border-left:3px solid var(--pass);border-radius:4px}
 code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
 .token{font-family:ui-monospace,Menlo,monospace;font-size:22px;background:var(--cream);border:1px dashed var(--tan);border-radius:8px;padding:6px 12px;display:inline-block}
 ol.steps li{margin-bottom:6px}
@@ -242,6 +243,98 @@ function detectBrowser(){
   return 'Other';
 }
 
+// =====================================================================
+// How to fix: tips per problem, for the browser picked at the top
+// =====================================================================
+const FP_TIP = {
+  Edge: 'Edge has no setting that hides this. Tracking prevention “Strict” blocks known fingerprinting scripts, but the value itself stays readable. For real protection use DuckDuckGo, Brave or Mullvad Browser (or BarkBrowse).',
+  Chrome: 'Chrome has no setting that hides this. For real protection use DuckDuckGo, Brave or Mullvad Browser (or BarkBrowse).',
+  _: 'No setting changes this in most browsers. Brave, Mullvad Browser and Tor Browser hide or randomise it.'
+};
+const SECURE_DNS = {
+  Edge: 'Settings → Privacy, search, and services → Security → turn on “Use secure DNS” and choose Cloudflare (1.1.1.1) or NextDNS.',
+  Chrome: 'Settings → Privacy and security → Security → “Use secure DNS” → choose Cloudflare (1.1.1.1).',
+  DuckDuckGo: 'DuckDuckGo uses your Mac’s DNS. In System Settings → Network, or in your VPN app, turn on its own DNS / threat protection.',
+  _: 'Turn on secure DNS (DNS over HTTPS) in the browser, or your VPN’s DNS leak protection.'
+};
+const WIPE_TIP = {
+  Edge: 'Settings → Privacy, search, and services → “Choose what to clear every time you close the browser” → turn on everything. Also Settings → Start, home, and new tabs → “Open the new tab page”, not “Open tabs from the previous session”.',
+  Chrome: 'Settings → Privacy and security → Site settings → Additional content settings → On-device site data → “Delete data sites have saved to your device when you close all windows”. Also Settings → On start-up → “Open the New Tab page”.',
+  DuckDuckGo: 'Settings → Data Clearing → turn on “Automatically clear data” (on quit). Check nothing is “Fireproofed” that you don’t mean to keep.',
+  _: 'Use a private window, or set the browser to clear all site data and cache when it closes.'
+};
+const FIXES = {
+  ck_thirdparty: {
+    Edge: 'Settings → Cookies and site permissions → Manage and delete cookies and site data → turn on “Block third-party cookies”.',
+    Chrome: 'Settings → Privacy and security → Third-party cookies → “Block third-party cookies”.',
+    DuckDuckGo: 'DuckDuckGo blocks these by default; check you haven’t turned protections off for this site (shield icon).',
+    _: 'Turn on “Block third-party cookies” in the browser’s privacy settings.'
+  },
+  ck_unicode: {_: 'No browser setting fixes this one: Chromium-based browsers (Edge, Chrome, Brave) accept these names. It only matters if a website’s server strips the hidden space, so it’s the site’s bug to fix. It costs half a point here.'},
+  ck_nameless: {_: 'Update the browser; current versions all reject this.'},
+  ck_host_nosec: {_: 'Update the browser.'}, ck_host_domain: {_: 'Update the browser.'}, ck_secure_nosec: {_: 'Update the browser.'}, ck_lowercase: {_: 'Update the browser.'},
+  tr_block: {
+    Edge: 'Settings → Privacy, search, and services → Tracking prevention → choose “Strict”. For full blocking add uBlock Origin Lite or DuckDuckGo Privacy Essentials from the Edge Add-ons store.',
+    Chrome: 'Chrome has no built-in tracker blocker. Add uBlock Origin Lite or DuckDuckGo Privacy Essentials from the Chrome Web Store.',
+    DuckDuckGo: 'Make sure protections are on for this site (shield icon in the address bar).',
+    _: 'Turn on the browser’s strongest tracking protection, or add uBlock Origin Lite.'
+  },
+  tr_gpc: {
+    Edge: 'Settings → Privacy, search, and services → turn on “Global Privacy Control” (US only for now; update Edge if you don’t see it). DuckDuckGo Privacy Essentials also sends it.',
+    Chrome: 'Newer versions have a “Global Privacy Control” switch under Settings → Privacy and security; otherwise DuckDuckGo Privacy Essentials sends it.',
+    DuckDuckGo: 'Settings → Privacy → turn on “Global Privacy Control”.',
+    _: 'Turn on Global Privacy Control in privacy settings, or use an extension that sends it.'
+  },
+  tr_webrtc: {
+    Edge: 'No switch in Settings. In Terminal run: defaults write com.microsoft.Edge WebRtcLocalhostIpHandling -string disable_non_proxied_udp  then quit and reopen Edge. (Video calls still work through a VPN or proxy.)',
+    Chrome: 'Install Google’s own “WebRTC Network Limiter” extension and choose “Use my proxy server”, or run in Terminal: defaults write com.google.Chrome WebRtcLocalhostIpHandling -string disable_non_proxied_udp',
+    _: 'Limit WebRTC to your proxy/VPN in the browser’s settings or with a WebRTC-limiting extension.'
+  },
+  tr_battery: {Edge: 'Edge has no setting for this. Safari, Firefox and DuckDuckGo hide battery status.', Chrome: 'Chrome has no setting for this. Safari, Firefox and DuckDuckGo hide battery status.', _: 'No setting; Safari, Firefox and DuckDuckGo hide it.'},
+  tr_sandbox: {
+    Edge: 'Settings → Privacy, search, and services → Personalization & advertising → turn everything off.',
+    Chrome: 'Settings → Privacy and security → Ad privacy → turn off Ad topics, Site-suggested ads and Ad measurement.',
+    _: 'Turn off ad personalisation and measurement in privacy settings.'
+  },
+  tr_perms: {_: 'Click the lock/settings icon left of the address → Permissions → Reset. Private windows should never inherit these.'},
+  tr_linkclean: {
+    Edge: 'Edge doesn’t clean links. The ClearURLs or DuckDuckGo Privacy Essentials extensions do.',
+    Chrome: 'Chrome doesn’t clean links. The ClearURLs or DuckDuckGo Privacy Essentials extensions do.',
+    _: 'Use a browser or extension that strips tracking parameters (DuckDuckGo, Brave, ClearURLs).'
+  },
+  tr_timer: {_: 'Update the browser.'},
+  hi_visited: {_: 'Update the browser; current versions all hide this.'},
+  hi_referrer: {_: 'Nothing to fix for this page. Most browsers already trim the referrer to just the site name.'},
+  hi_opener: {_: 'Nothing to fix: this only happens when another page opened this one with a script.'},
+  fp_canvas: FP_TIP, fp_webgl: FP_TIP, fp_audio: FP_TIP, fp_fonts: FP_TIP, fp_webgpu: FP_TIP, fp_voices: FP_TIP, fp_kbd: FP_TIP, fp_uach: FP_TIP,
+  fp_media: {_: 'Reset camera and microphone permissions for this site.'},
+  fp_lies: {_: 'Remove fingerprint-spoofing extensions (User-Agent switchers, “canvas blocker” add-ons). They often make you stand out more. Use a browser with built-in protection instead.'},
+  nw_dns: SECURE_DNS, nw_ech: SECURE_DNS,
+  nw_ipv6: {_: 'Turn on IPv6 leak protection in your VPN app (NordVPN does this automatically when connected), or set IPv6 to “Link-local only” in System Settings → Network → your connection → Details → TCP/IP.'},
+  nw_rtcmatch: {Edge: FIXES_WEBRTC('Edge'), Chrome: FIXES_WEBRTC('Chrome'), _: 'Limit WebRTC to your VPN or proxy (see the WebRTC item under Trackers & leaks).'},
+  nw_geo: {_: 'Pick a VPN server in your own region, or accept it: sites can tell you’re using a VPN, but not who you are.'},
+  nw_headers: {_: 'Use one language in the browser’s language settings.'},
+  nw_tls: {_: 'Update the browser.'},
+  tx_autofill: {
+    Edge: 'Settings → Profiles → Personal info → turn off “Save and fill personal info”; and Profiles → Payment info → turn off “Save and fill payment info”.',
+    Chrome: 'Settings → Autofill and passwords → Addresses and more → off; Payment methods → off.',
+    DuckDuckGo: 'Settings → Autofill → turn off autofill for addresses and payment methods.',
+    _: 'Turn off address and card autofill in the browser’s settings.'
+  },
+  tx_applepay: {_: 'In Safari-based browsers: Settings → Advanced → turn off “Allow websites to check for Apple Pay”.'},
+};
+function FIXES_WEBRTC(b){ return b === 'Edge' ? 'In Terminal run: defaults write com.microsoft.Edge WebRtcLocalhostIpHandling -string disable_non_proxied_udp  then restart Edge.' : 'Install Google’s “WebRTC Network Limiter” extension and choose “Use my proxy server”.'; }
+function fixFor(id){
+  const browser = $('browser') ? $('browser').value : '_';
+  const f = FIXES[id] || (id.startsWith('wipe_') && id !== 'wipe_history' ? WIPE_TIP : id === 'wipe_history' ? {
+    Edge: 'Settings → Privacy, search, and services → “Choose what to clear every time you close the browser” → turn on Browsing history.',
+    Chrome: 'Chrome can’t clear history on exit by itself. Use an Incognito window for private browsing.',
+    DuckDuckGo: 'Settings → Data Clearing → “Automatically clear data” also clears history.',
+    _: 'Use a private window or turn on clearing history on exit.'} : null);
+  if (!f) return '';
+  return f[browser] || f._ || '';
+}
+
 // ---------- result handling and rendering
 function set(cat, id, name, status, detail, why){
   R[id] = {cat, id, name, status, detail: detail || '', why: why || ''};
@@ -251,7 +344,8 @@ function set(cat, id, name, status, detail, why){
 function rowHtml(r){
   const label = {pass:'PASS',warn:'WARN',fail:'FAIL',info:'INFO',skip:'SKIP',wait:'…'}[r.status];
   return `<div class="row"><span class="pill ${r.status}">${label}</span><div><div class="name">${esc(r.name)}</div>`+
-    `<div class="detail">${r.detail}</div>${r.why ? `<div class="why">${esc(r.why)}</div>` : ''}</div></div>`;
+    `<div class="detail">${r.detail}</div>${r.why ? `<div class="why">${esc(r.why)}</div>` : ''}` +
+    ((r.status === 'warn' || r.status === 'fail') && r.id && fixFor(r.id) ? `<div class="fix"><b>How to fix${$('browser').value !== 'Other' ? ' in ' + esc($('browser').value) : ''}:</b> ${esc(fixFor(r.id))}</div>` : '') + `</div></div>`;
 }
 const CAT_TARGET = {wipe:'wipeRows', cookies:'cookieRows', history:'historyRows', tracking:'trackingRows', fp:'fpRows', network:'networkRows', tx:'txRows'};
 function renderCat(cat){
@@ -667,7 +761,9 @@ async function webrtcLeak(){
   if (mdns.size) parts.push('Local address hidden behind a random <code>.local</code> name (good).');
   if (pub.size) parts.push(`Your <b>public IP</b> as seen by WebRTC: <code>${esc([...pub].join(', '))}</code>. If you use a VPN, this should be the VPN’s address. If it is your home address, the VPN is leaking.`);
   if (!parts.length) parts.push('No addresses were revealed.');
-  const status = priv.length ? 'fail' : pub.size ? 'warn' : 'pass';
+  // A public address alone is the one every site already sees; the Network tab
+  // checks whether it differs from your normal address (a real leak).
+  const status = priv.length ? 'fail' : pub.size ? 'info' : 'pass';
   return {status, detail: parts.join('<br>')};
 }
 
@@ -1202,10 +1298,15 @@ function textSummary(){
   const r = report();
   const lines = [`Privacy Check: ${r.browser}, ${r.mode}, score ${r.score}`, `Fingerprint ID: ${r.fingerprintId || 'not run'}`];
   for (const c of Object.keys(CATS)){
-    const rs = r.results.filter(x => x.cat === c && ['pass','warn','fail'].includes(x.status));
+    const rs = r.results.filter(x => x.cat === c && ['pass','warn','fail','skip'].includes(x.status));
     if (!rs.length) continue;
     lines.push('', CATS[c]);
-    rs.forEach(x => lines.push(`  ${x.status.toUpperCase().padEnd(4)}  ${x.name}`));
+    rs.forEach(x => {
+      lines.push(`  ${x.status.toUpperCase().padEnd(4)}  ${x.name}`);
+      if (x.status === 'skip') lines.push(`        (${x.detail.split(/(?<=\.)\s/)[0]})`);
+      const f = (x.status === 'warn' || x.status === 'fail') && fixFor(x.id);
+      if (f) lines.push(`        Fix: ${f}`);
+    });
   }
   return lines.join('\n');
 }
@@ -1229,6 +1330,7 @@ function init(){
   if (window.top !== window.self) $('framed').classList.remove('hidden');
   if (!window.isSecureContext) $('insecure').classList.remove('hidden');
   $('runAll').onclick = runAll;
+  $('browser').onchange = () => { Object.keys(CAT_TARGET).forEach(renderCat); renderSummary(); };
   $('plant').onclick = onPlant;
   $('check').onclick = onCheck;
   $('runCookies').onclick = runCookies;
