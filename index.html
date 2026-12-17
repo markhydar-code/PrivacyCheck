@@ -1520,7 +1520,7 @@ async function runUnique(){
     rows.map(([k, n, r]) => `<tr><td>${esc(UQ_NAMES[k])}</td><td>${n} of ${j.total} <small class="k">(1 in ${r < 10 ? r.toFixed(1) : Math.round(r)})</small></td></tr>`).join('') + '</table>';
   const small = j.total < 100;
   set('fp', 'fp_unique', 'How unique you are', small ? 'info' : others ? 'pass' : 'warn',
-    (small ? `Only <b>${j.total}</b> browsers have been compared so far, so this will get more accurate as more people use the test. ` : `Compared with <b>${j.total}</b> browsers. `) +
+    (small ? `Only <b>${j.total}</b> browser${j.total === 1 ? "" : "s"} compared so far, so this will get more accurate as more people use the test. ` : `Compared with <b>${j.total}</b> browsers. `) +
     (others ? `<b>${others}</b> other browser(s) have exactly your fingerprint, so you blend in.` : 'No other browser has exactly your fingerprint, so a site could pick you out.'), why);
 }
 
