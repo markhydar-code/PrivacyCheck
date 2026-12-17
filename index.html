@@ -1280,7 +1280,7 @@ async function runNetFingerprint(){
 // =====================================================================
 // Own test server (Cloudflare Worker, source in server/worker.js)
 // =====================================================================
-const SERVER = 'REPLACE_WITH_WORKER_URL';
+const SERVER = 'https://privacycheck.mhydar.workers.dev';
 const serverReady = () => /^https:\/\//.test(SERVER);
 
 async function runServerTls(){
