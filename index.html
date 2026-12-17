@@ -97,7 +97,7 @@ small.k{color:var(--muted)}
   <section id="s-wipe">
     <div class="card">
       <h2>Wipe on exit</h2>
-      <p class="lead">The most important test for private browsing. We hide a marker in every place a website can store data, you close the browser, and then we look for leftovers.</p>
+      <p class="lead">The most important test for private browsing. We hide a marker in every place a website can store data, you close the browser, and then we look for leftovers. One marker is a cached file on httpbin.org, a public test server, to catch ETag supercookies.</p>
       <h3>Step 1: plant markers</h3>
       <button class="primary" id="plant">Plant markers</button>
       <div id="planted" class="hidden" style="margin-top:12px">
@@ -126,7 +126,7 @@ small.k{color:var(--muted)}
   <section id="s-cookies">
     <div class="card">
       <h2>Cookie spoofing</h2>
-      <p class="lead">Cookies named <code>__Host-</code> or <code>__Secure-</code> are meant to be trustworthy: browsers only accept them over HTTPS and from the site itself. Attackers try to fake them so a site trusts a planted login or session cookie. Each test tries a known trick; a good browser refuses all of them.</p>
+      <p class="lead">Cookies named <code>__Host-</code> or <code>__Secure-</code> are meant to be trustworthy: browsers only accept them over HTTPS and from the site itself. Attackers try to fake them so a site trusts a planted login or session cookie. Each test tries a known trick; a good browser refuses all of them. The third-party cookie test uses httpbin.org as the “other site”.</p>
       <button id="runCookies">Run cookie tests</button>
       <div id="cookieRows"></div>
     </div>
@@ -166,7 +166,7 @@ small.k{color:var(--muted)}
     <div class="card">
       <h2>Network and VPN</h2>
       <p class="lead">What your connection gives away: your IP address, IPv6 and WebRTC leaks around a VPN, a time zone that doesn’t match your location, and whether your ISP can see the names of the sites you visit. Turn your VPN on and run it again to compare.</p>
-      <p class="why">This test asks two outside services for your connection details: ipify (your IP address) and Cloudflare (encryption details). Nothing else is sent.</p>
+      <p class="why">This test uses public test servers: ipify (your IP address), Cloudflare (encryption), bash.ws (DNS leak), tls.peet.ws and httpbin.org (what your browser sends). They only see the test requests themselves.</p>
       <button id="runNetwork">Run network tests</button>
       <div id="networkRows"></div>
     </div>
@@ -292,6 +292,7 @@ const STORES = [
   ['opfs','Private file system','A hidden per-site file system; newer and often forgotten by “clear data” buttons.'],
   ['serviceWorker','Service worker','A background script that can run without the page open and re-plant cookies.'],
   ['windowName','Tab name (window.name)','An old trick: data stored in the tab itself, which survives navigation and comes back if tabs are restored.'],
+  ['etag','Third-party cache (ETag supercookie)','Trackers hide an ID in a cached file on their own server. It survives cookie clearing unless the browser also empties its cache.'],
   ['httpCache','Web page cache','Cached files can be used as “supercookies”. Best-effort check: some servers prevent caching.'],
 ];
 
@@ -351,6 +352,7 @@ async function plantAll(){
     if (!navigator.serviceWorker) throw new Error('not available');
     await withTimeout(navigator.serviceWorker.register('sw.js?' + PFX + '=' + encodeURIComponent(token), {scope: './'}), 5000);
   });
+  await tryDo('etag', () => plantEtag(token));
   await tryDo('windowName', () => { window.name = PFX + ':' + token; });
   await tryDo('httpCache', async () => { const r = await fetch(MARKER_URL, {cache: 'reload'}); if (!r.ok) throw new Error('marker.txt missing'); await r.text(); });
   try { localStorage.setItem(PFX + '_planted', JSON.stringify({token, at: Date.now()})); } catch (e) {}
@@ -389,6 +391,7 @@ async function checkAll(){
     }
     return null;
   });
+  await tryGet('etag', () => checkEtag());
   await tryGet('windowName', () => (window.name || '').startsWith(PFX + ':') ? window.name.slice(PFX.length + 1) : null);
   await tryGet('httpCache', async () => {
     try { const r = await fetch(MARKER_URL, {cache: 'only-if-cached', mode: 'same-origin'}); return r.ok ? 'cached copy of marker.txt' : null; }
@@ -520,15 +523,8 @@ async function runCookies(){
     set(C, 'ck_suffix', 'Cookie for a whole shared domain', 'skip', 'Only testable when this page is hosted on a shared domain such as github.io.', '');
   }
 
-  // I. Third-party cookies (only when framed)
-  if (window.top !== window.self){
-    document.cookie = 'bc3p=1; path=/; SameSite=None; Secure';
-    const tp = readCookie('bc3p') !== null; killCookie('bc3p');
-    set(C, 'ck_thirdparty', 'Third-party cookies', tp ? 'fail' : 'pass', tp ? 'This page is inside another site’s frame and could still set a cookie.' : 'Blocked inside another site’s frame.', 'Third-party cookies are the classic cross-site tracker.');
-  } else {
-    set(C, 'ck_thirdparty', 'Third-party cookies', 'skip',
-      'Needs a second website to test. Check the browser’s own setting: Chrome and Edge allow them by default, DuckDuckGo blocks them.', 'Third-party cookies are the classic cross-site tracker.');
-  }
+  // I. Third-party cookies, using a real second site
+  await thirdPartyCookieTest();
   set(C, 'ck_enabled', 'Cookies switched on', navigator.cookieEnabled ? 'info' : 'info', navigator.cookieEnabled ? 'Yes.' : 'No. Most cookie tests above prove little with cookies off.', '');
 }
 
@@ -902,6 +898,8 @@ async function runNetwork(){
   } else {
     set(C, 'nw_tls', 'Connection encryption (TLS)', 'skip', 'Could not reach Cloudflare’s connection test.', '');
   }
+  await runDnsLeak();
+  await runNetFingerprint();
 }
 
 // =====================================================================
@@ -1062,6 +1060,118 @@ async function runFp2(parts){
   set(C, 'fp_lies', 'Fake fingerprint detection', lies.length ? 'warn' : 'pass',
     lies.length ? 'Contradictions a tracker can spot: ' + esc(lies.join('; ')) + '. Clumsy spoofing can make you <i>more</i> unique.' : 'No contradictions found. Whatever this browser reports, it reports consistently.',
     'Detection scripts look for spoofed values that don’t add up. Good protection hides or randomises values without contradicting itself.');
+}
+
+// =====================================================================
+// Batch 2: checks that use public test servers
+// =====================================================================
+// DNS leak (bash.ws), third-party cookies and cache (httpbin.org) and the
+// browser's network fingerprint (tls.peet.ws, httpbin.org). Each only runs
+// when you press a button, and only sends what the test itself needs.
+async function getText(url, opts, ms){
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms || 9000);
+  try { const r = await fetch(url, Object.assign({cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ctl.signal}, opts || {})); return r.ok ? await r.text() : null; }
+  catch (e) { return null; } finally { clearTimeout(t); }
+}
+const PRIVATE_DNS = /cloudflare|google|quad9|opendns|cisco|nextdns|adguard|mullvad|nord|proton|express|surfshark|private internet|windscribe|controld|dns0/i;
+
+async function runDnsLeak(){
+  const C = 'network';
+  set(C, 'nw_dns', 'DNS leak (who sees the sites you look up)', 'wait', 'Making 10 test lookups…', '');
+  const id = ((await getText('https://bash.ws/id')) || '').trim();
+  if (!/^[a-z0-9]+$/i.test(id)){
+    set(C, 'nw_dns', 'DNS leak (who sees the sites you look up)', 'skip', 'Could not reach the DNS test server (bash.ws). A blocker may be stopping it.', ''); return;
+  }
+  // Each image address is a brand-new name, so your DNS resolver has to look it up,
+  // and the test server records which resolver asked.
+  for (let i = 1; i <= 10; i++){ const img = new Image(); img.referrerPolicy = 'no-referrer'; img.src = `https://${i}.${id}.bash.ws/?bc=${Date.now()}`; }
+  await sleep(4000);
+  let rows = null;
+  try { rows = JSON.parse(await getText(`https://bash.ws/dnsleak/test/${id}?json`)); } catch (e) {}
+  if (!Array.isArray(rows)){
+    set(C, 'nw_dns', 'DNS leak (who sees the sites you look up)', 'skip', 'The DNS test server did not answer.', ''); return;
+  }
+  const me = rows.find(r => r.type === 'ip');
+  const dns = rows.filter(r => r.type === 'dns');
+  if (!dns.length){
+    set(C, 'nw_dns', 'DNS leak (who sees the sites you look up)', 'pass', 'No DNS lookups reached the test server. The browser may resolve names through a proxy or VPN that hides them.', ''); return;
+  }
+  const label = r => `${esc(r.ip)} · ${esc(r.asn || '?')} · ${esc(r.country_name || r.country || '?')}`;
+  const sameAsVpn = dns.every(r => me && r.asn && me.asn && r.asn === me.asn);
+  const privacyResolver = dns.every(r => PRIVATE_DNS.test(r.asn || ''));
+  const status = sameAsVpn || privacyResolver ? 'pass' : 'warn';
+  const why = sameAsVpn ? 'Your lookups go through the same network as your connection (normally your VPN), so your internet provider can’t see them.'
+    : privacyResolver ? 'Your lookups go to a privacy DNS service rather than your internet provider.'
+    : 'Your lookups go to a server that is neither your visible connection nor a known privacy DNS service. This is usually your internet provider, which can then see every site name you visit, even with a VPN or private window. Turn on secure DNS (DNS over HTTPS) or your VPN’s DNS leak protection.';
+  set(C, 'nw_dns', 'DNS leak (who sees the sites you look up)', status,
+    `${why}<br>Your connection: <code>${me ? label(me) : '?'}</code><br>DNS servers that did your lookups: ${dns.map(r => `<code>${label(r)}</code>`).join('<br>')}`,
+    'Every site name you visit is first looked up in DNS. Whoever runs that DNS server gets a list of every site, porn sites included.');
+}
+
+async function thirdPartyCookieTest(){
+  const C = 'cookies';
+  const base = 'https://httpbin.org';
+  const setUrl = base + '/response-headers?Set-Cookie=' + encodeURIComponent('bc3p=1; SameSite=None; Secure; Path=/; Max-Age=600');
+  const ok = await getText(setUrl, {credentials: 'include', mode: 'cors'});
+  if (ok === null){
+    set(C, 'ck_thirdparty', 'Third-party cookies', 'skip', 'Could not reach the test server (httpbin.org).', 'Third-party cookies are the classic cross-site tracker.'); return;
+  }
+  let got = false;
+  try { const j = JSON.parse(await getText(base + '/cookies', {credentials: 'include', mode: 'cors'})); got = !!(j && j.cookies && j.cookies.bc3p); } catch (e) {}
+  getText(base + '/response-headers?Set-Cookie=' + encodeURIComponent('bc3p=; SameSite=None; Secure; Path=/; Max-Age=0'), {credentials: 'include', mode: 'cors'});
+  set(C, 'ck_thirdparty', 'Third-party cookies', got ? 'fail' : 'pass',
+    got ? 'This page made another site (httpbin.org) store a cookie and send it back. Ad networks use exactly this to follow you from site to site.' : 'Blocked. Another site could not store a cookie while you were on this page.',
+    'Third-party cookies are the classic cross-site tracker. Chrome still allows them by default; Edge “Strict”, DuckDuckGo and Safari block them.');
+}
+
+// Cache / ETag supercookie on a third-party server. Planted with the marker word
+// in a request header; after a restart we ask the browser to revalidate. If it
+// still holds the old copy it sends the ETag back, the server answers “unchanged”,
+// and the browser hands us the old body with the marker word inside.
+const ETAG_URL = 'https://httpbin.org/cache';
+async function plantEtag(token){
+  const r = await fetch(ETAG_URL, {cache: 'reload', credentials: 'omit', headers: {'X-Bc-Token': token}});
+  if (!r.ok) throw new Error('test server unavailable'); await r.text();
+}
+async function checkEtag(){
+  let r;
+  try { r = await fetch(ETAG_URL, {cache: 'no-cache', credentials: 'omit'}); } catch (e) { throw new Error('test server unavailable'); }
+  if (!r.ok) throw new Error('test server unavailable');
+  const j = await r.json();
+  const h = j && j.headers || {};
+  const k = Object.keys(h).find(x => x.toLowerCase() === 'x-bc-token');
+  return k ? h[k] : null;
+}
+
+async function runNetFingerprint(){
+  const C = 'network';
+  let peet = null;
+  try { peet = JSON.parse(await getText('https://tls.peet.ws/api/all', {}, 8000)); } catch (e) {}
+  if (peet && peet.tls){
+    const ja4 = peet.tls.ja4 || '?';
+    const h2 = peet.http2 && (peet.http2.akamai_fingerprint_hash || peet.http2.akamai_fingerprint) || '';
+    set(C, 'nw_ja4', 'Connection fingerprint (JA4)', 'info',
+      `TLS fingerprint <code>${esc(ja4)}</code>${h2 ? ` · HTTP/2 fingerprint <code>${esc(String(h2).slice(0, 40))}</code>` : ''}. This identifies your browser brand and version on every connection, even with no cookies or scripts. It is the same for everyone on the same browser version, so it doesn’t single you out, but it exposes a browser that pretends to be a different one.`,
+      'Anti-bot and tracking firms read this from the first packet of every connection.');
+  } else set(C, 'nw_ja4', 'Connection fingerprint (JA4)', 'skip', 'Could not reach the fingerprint server (tls.peet.ws).', '');
+
+  let hb = null;
+  try { hb = JSON.parse(await getText('https://httpbin.org/headers', {}, 8000)); } catch (e) {}
+  const H = (hb && hb.headers) || null;
+  if (H){
+    const get = n => { const k = Object.keys(H).find(x => x.toLowerCase() === n); return k ? H[k] : null; };
+    const al = get('accept-language') || '';
+    const langs = al.split(',').filter(Boolean).length;
+    const ch = Object.keys(H).filter(k => /^sec-ch-ua/i.test(k));
+    const lines = [
+      `Languages: <code>${esc(al || 'none')}</code>`,
+      `Privacy signal (Sec-GPC): <code>${esc(get('sec-gpc') || 'not sent')}</code>`,
+      ch.length ? `Client Hints sent automatically: <code>${esc(ch.join(', '))}</code>` : 'No Client Hints sent automatically.',
+      `User agent: <code>${esc(get('user-agent') || '')}</code>`
+    ];
+    set(C, 'nw_headers', 'What the browser tells every site', langs > 2 ? 'warn' : 'info', lines.join('<br>') + (langs > 2 ? '<br>Sending several languages makes you easier to pick out.' : ''),
+      'These headers go to every server, including ones that never run a script.');
+  } else set(C, 'nw_headers', 'What the browser tells every site', 'skip', 'Could not reach the header echo server (httpbin.org).', '');
 }
 
 // =====================================================================
