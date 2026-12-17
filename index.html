@@ -1855,7 +1855,8 @@ function init(){
   $('hstsPlant').onclick = plantHsts;
   $('hstsCheck').onclick = checkHsts;
   if (!hstsReturn()) favReturn();
-  if (checkLinkClean()) showTab('tracking');
+  if (location.hash === '#leaderboard') showTab('board');
+  else if (checkLinkClean()) showTab('tracking');
   else if (location.search.length > 1 || document.cookie.includes(PFX)) showTab('wipe');
 }
 init();
