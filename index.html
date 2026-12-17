@@ -145,7 +145,8 @@ small.k{color:var(--muted)}
     <div class="card">
       <h2>Trackers and leaks</h2>
       <p class="lead">Does the browser block known trackers and ad networks, hide your IP address from WebRTC, and send privacy signals? The tracker test asks the browser to reach each tracker’s address without running any of its code.</p>
-      <button id="runTracking">Run tracking tests</button>
+      <div class="bar"><button id="runTracking">Run tracking tests</button>
+        <a id="linkClean" target="_blank" rel="noopener"><button type="button">Test link cleaning (opens a new tab)</button></a></div>
       <div id="trackingRows"></div>
     </div>
   </section>
@@ -158,6 +159,33 @@ small.k{color:var(--muted)}
       <div id="fpId" class="hidden" style="margin:12px 0">Your fingerprint ID: <span class="token" id="fpOut"></span>
         <div class="why" style="margin-top:6px">Open this page in a normal window and a private window, and again after a restart. If the ID stays the same, sites can tell it is you even after every cookie is gone.</div></div>
       <div id="fpRows"></div>
+    </div>
+  </section>
+
+  <section id="s-network">
+    <div class="card">
+      <h2>Network and VPN</h2>
+      <p class="lead">What your connection gives away: your IP address, IPv6 and WebRTC leaks around a VPN, a time zone that doesn’t match your location, and whether your ISP can see the names of the sites you visit. Turn your VPN on and run it again to compare.</p>
+      <p class="why">This test asks two outside services for your connection details: ipify (your IP address) and Cloudflare (encryption details). Nothing else is sent.</p>
+      <button id="runNetwork">Run network tests</button>
+      <div id="networkRows"></div>
+    </div>
+  </section>
+
+  <section id="s-tx">
+    <div class="card">
+      <h2>Forms and payments</h2>
+      <p class="lead">Can a page trick the browser into handing over details you never typed, and what does it reveal about your saved payment methods?</p>
+      <h3>Hidden autofill test</h3>
+      <p class="why">Click the email box below and pick one of the browser’s saved suggestions (if it offers any), then press <b>Check</b>. The page hides extra boxes for your name, phone, address and card, the way phishing pages do. Anything filled is wiped immediately and never leaves this page.</p>
+      <form id="afForm" autocomplete="on" onsubmit="return false">
+        <label>Email <input id="af_email" name="email" type="email" autocomplete="email" style="padding:6px;border-radius:6px;border:1px solid var(--tan);min-width:260px"></label>
+        <div id="afHidden" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden" aria-hidden="true"></div>
+        <button type="button" id="afCheck">Check</button>
+      </form>
+      <div id="txRows" style="margin-top:10px"></div>
+      <h3>Payment and login checks</h3>
+      <button id="runTx">Run payment checks</button>
     </div>
   </section>
 
@@ -182,7 +210,7 @@ let fingerprintId = null;
 
 const CATS = {
   wipe: 'Wipe on exit', cookies: 'Cookie spoofing', history: 'History leaks',
-  tracking: 'Trackers and leaks', fp: 'Fingerprinting'
+  tracking: 'Trackers and leaks', fp: 'Fingerprinting', network: 'Network and VPN', tx: 'Forms and payments'
 };
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -225,7 +253,7 @@ function rowHtml(r){
   return `<div class="row"><span class="pill ${r.status}">${label}</span><div><div class="name">${esc(r.name)}</div>`+
     `<div class="detail">${r.detail}</div>${r.why ? `<div class="why">${esc(r.why)}</div>` : ''}</div></div>`;
 }
-const CAT_TARGET = {wipe:'wipeRows', cookies:'cookieRows', history:'historyRows', tracking:'trackingRows', fp:'fpRows'};
+const CAT_TARGET = {wipe:'wipeRows', cookies:'cookieRows', history:'historyRows', tracking:'trackingRows', fp:'fpRows', network:'networkRows', tx:'txRows'};
 function renderCat(cat){
   const rows = Object.values(R).filter(r => r.cat === cat && r.id !== 'wipe_history');
   $(CAT_TARGET[cat]).innerHTML = rows.map(rowHtml).join('');
@@ -245,7 +273,7 @@ function renderSummary(){
 }
 
 // ---------- tabs
-const TABS = [['summary','Summary'],['wipe','Wipe on exit'],['cookies','Cookie spoofing'],['history','History'],['tracking','Trackers & leaks'],['fp','Fingerprinting'],['compare','Compare']];
+const TABS = [['summary','Summary'],['wipe','Wipe on exit'],['cookies','Cookie spoofing'],['history','History'],['tracking','Trackers & leaks'],['fp','Fingerprinting'],['network','Network & VPN'],['tx','Forms & payments'],['compare','Compare']];
 function showTab(id){
   document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === 's-' + id));
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === id));
@@ -263,6 +291,7 @@ const STORES = [
   ['cacheStorage','Cache Storage','Offline storage for web apps; can hold an ID that survives cookie clearing.'],
   ['opfs','Private file system','A hidden per-site file system; newer and often forgotten by “clear data” buttons.'],
   ['serviceWorker','Service worker','A background script that can run without the page open and re-plant cookies.'],
+  ['windowName','Tab name (window.name)','An old trick: data stored in the tab itself, which survives navigation and comes back if tabs are restored.'],
   ['httpCache','Web page cache','Cached files can be used as “supercookies”. Best-effort check: some servers prevent caching.'],
 ];
 
@@ -322,6 +351,7 @@ async function plantAll(){
     if (!navigator.serviceWorker) throw new Error('not available');
     await withTimeout(navigator.serviceWorker.register('sw.js?' + PFX + '=' + encodeURIComponent(token), {scope: './'}), 5000);
   });
+  await tryDo('windowName', () => { window.name = PFX + ':' + token; });
   await tryDo('httpCache', async () => { const r = await fetch(MARKER_URL, {cache: 'reload'}); if (!r.ok) throw new Error('marker.txt missing'); await r.text(); });
   try { localStorage.setItem(PFX + '_planted', JSON.stringify({token, at: Date.now()})); } catch (e) {}
   document.title = 'Privacy Check ' + token;
@@ -359,6 +389,7 @@ async function checkAll(){
     }
     return null;
   });
+  await tryGet('windowName', () => (window.name || '').startsWith(PFX + ':') ? window.name.slice(PFX.length + 1) : null);
   await tryGet('httpCache', async () => {
     try { const r = await fetch(MARKER_URL, {cache: 'only-if-cached', mode: 'same-origin'}); return r.ok ? 'cached copy of marker.txt' : null; }
     catch (e) { return null; }
@@ -610,6 +641,7 @@ async function runTracking(){
   }
 
   set(C, 'tr_battery', 'Battery status exposed', navigator.getBattery ? 'warn' : 'pass', navigator.getBattery ? 'Sites can read your battery level and charging state.' : 'Hidden.', 'Battery level was used to link visitors across sites; Firefox and Safari removed it.');
+  try { await runTracking2(); } catch (e) { console.error(e); }
   set(C, 'tr_https', 'Secure connection', location.protocol === 'https:' ? 'pass' : 'info', location.protocol === 'https:' ? 'This page is on HTTPS.' : 'This page is on ' + esc(location.protocol) + ' (fine for a local test).', '');
 }
 
@@ -632,6 +664,7 @@ async function webrtcLeak(){
     await sleep(3500);
     pc.close();
   } catch (e) { return {status: 'skip', detail: 'WebRTC test failed: ' + esc(e.message)}; }
+  rtcPublic = [...pub];
   const priv = [...ips].filter(ip => /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|fe80:|fd|fc|169\.254\.)/i.test(ip));
   const parts = [];
   if (priv.length) parts.push(`Your <b>local network address</b> leaked: <code>${esc(priv.join(', '))}</code>.`);
@@ -774,9 +807,260 @@ async function runFp(){
     } catch (e) {}
   }
 
+  try { await runFp2(parts); } catch (e) { console.error(e); }
   fingerprintId = hash(Object.keys(parts).sort().map(k => k + '=' + parts[k]).join('\n')).slice(0, 12).replace(/(.{4})/g, '$1 ').trim();
   $('fpOut').textContent = fingerprintId;
   $('fpId').classList.remove('hidden');
+}
+
+// =====================================================================
+// 6. NETWORK AND VPN
+// =====================================================================
+// These checks contact outside services (ipify for your IP address,
+// Cloudflare for the connection details). They only run when you press the
+// button, and they send nothing but the request itself.
+async function getJson(url, ms){
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms || 8000);
+  try { const r = await fetch(url, {cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ctl.signal}); return r.ok ? await r.text() : null; }
+  catch (e) { return null; } finally { clearTimeout(t); }
+}
+function parseTrace(txt){
+  const o = {}; (txt || '').split('\n').forEach(l => { const i = l.indexOf('='); if (i > 0) o[l.slice(0, i)] = l.slice(i + 1).trim(); }); return o;
+}
+let rtcPublic = null;
+async function runNetwork(){
+  const C = 'network';
+  set(C, 'nw_ip', 'Your public IP address', 'wait', 'Looking up…', '');
+  const [v4txt, v6txt, traceTxt] = await Promise.all([
+    getJson('https://api.ipify.org?format=json'),
+    getJson('https://api6.ipify.org?format=json', 6000),
+    getJson('https://crypto.cloudflare.com/cdn-cgi/trace').then(t => t || getJson('https://1.1.1.1/cdn-cgi/trace'))
+  ]);
+  let v4 = null, v6 = null;
+  try { v4 = JSON.parse(v4txt).ip; } catch (e) {}
+  try { v6 = JSON.parse(v6txt).ip; } catch (e) {}
+  const tr = parseTrace(traceTxt);
+  const country = tr.loc || null;
+  if (v4 || tr.ip){
+    set(C, 'nw_ip', 'Your public IP address', 'info',
+      `Websites see <code>${esc(v4 || tr.ip)}</code>` + (country ? ` in country <b>${esc(country)}</b>` : '') + (tr.warp && tr.warp !== 'off' ? ` (Cloudflare WARP: ${esc(tr.warp)})` : '') + '. With a VPN on, this should be the VPN server, not your home connection.',
+      'Every site you visit sees this address.');
+  } else {
+    set(C, 'nw_ip', 'Your public IP address', 'skip', 'Could not reach the IP lookup service. A blocker may be stopping it, which is fine.', '');
+  }
+
+  // IPv6 leak
+  if (v6){
+    set(C, 'nw_ipv6', 'IPv6 address', 'warn',
+      `Your IPv6 address <code>${esc(v6)}</code> is visible. Many VPNs only carry IPv4, so this may be your real home address. Compare it with your VPN app; if it isn’t the VPN’s, turn off IPv6 or use the VPN’s IPv6 leak protection.`,
+      'IPv6 leaks are one of the most common ways a VPN gives you away.');
+  } else if (!v4 && !tr.ip){
+    set(C, 'nw_ipv6', 'IPv6 address', 'skip', 'Could not reach the lookup service.', '');
+  } else {
+    set(C, 'nw_ipv6', 'IPv6 address', 'pass', 'No IPv6 address leaked.', 'IPv6 leaks are one of the most common ways a VPN gives you away.');
+  }
+
+  // WebRTC vs normal IP
+  if (rtcPublic === null){ await webrtcLeak(); }
+  const httpIp = v4 || tr.ip;
+  if (httpIp && rtcPublic && rtcPublic.length){
+    const other = rtcPublic.filter(ip => ip !== httpIp && ip !== v6);
+    set(C, 'nw_rtcmatch', 'WebRTC shows the same IP', other.length ? 'fail' : 'pass',
+      other.length ? `Normal requests come from <code>${esc(httpIp)}</code> but WebRTC revealed <code>${esc(other.join(', '))}</code>. A site can see both, which usually means your real IP is leaking around the VPN.` : 'WebRTC and normal requests show the same address.',
+      'A classic VPN leak: video-call plumbing takes a different route from normal browsing.');
+  } else if (httpIp){
+    set(C, 'nw_rtcmatch', 'WebRTC shows the same IP', 'pass', 'WebRTC did not reveal a public address.', '');
+  }
+
+  // Location consistency
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  const langRegion = ((navigator.language || '').split('-')[1] || '').toUpperCase();
+  if (country){
+    const tzZone = tz.split('/')[0];
+    const AMERICAS = /^(US|CA|MX|BR|AR|CL|CO|PE|VE|EC|BO|PY|UY|CR|PA|GT|HN|SV|NI|CU|DO|PR|JM|TT|BS|BB|HT)$/;
+    const EUROPE = /^(GB|IE|FR|DE|NL|BE|LU|CH|AT|IT|ES|PT|DK|NO|SE|FI|IS|PL|CZ|SK|HU|RO|BG|GR|HR|SI|RS|BA|ME|MK|AL|EE|LV|LT|UA|BY|MD|RU|CY|MT|TR)$/;
+    const ASIA = /^(JP|KR|CN|TW|HK|SG|MY|TH|VN|PH|ID|IN|PK|BD|LK|AE|SA|IL|QA|KW|BH|OM|JO|LB|KZ|UZ|MN|NP|KH|LA|MM)$/;
+    const expect = AMERICAS.test(country) ? 'America' : EUROPE.test(country) ? 'Europe' : ASIA.test(country) ? 'Asia' : /^(AU|NZ|FJ|PG)$/.test(country) ? 'Australia|Pacific' : null;
+    const tzMismatch = expect && !new RegExp('^(' + expect + ')$').test(tzZone);
+    const langMismatch = langRegion && langRegion !== country;
+    const status = tzMismatch ? 'warn' : 'pass';
+    set(C, 'nw_geo', 'Time zone matches IP location', status,
+      `IP country <b>${esc(country)}</b> · browser time zone <code>${esc(tz)}</code> · language <code>${esc(navigator.language)}</code>.` +
+      (tzMismatch ? ' Your time zone is on a different continent from your IP, so sites can tell you are using a VPN or proxy.' : ' Consistent.') +
+      (langMismatch && !tzMismatch ? ' (Language region differs from the IP country, which is common and only a weak hint.)' : ''),
+      'Fraud and streaming sites compare these to spot VPNs. Tor Browser and Mullvad Browser report UTC to hide it.');
+  }
+
+  // TLS / HTTP / Encrypted Client Hello
+  if (tr.tls){
+    set(C, 'nw_tls', 'Connection encryption (TLS)', /1\.3/.test(tr.tls) ? 'pass' : 'warn', `Uses <code>${esc(tr.tls)}</code> over <code>${esc(tr.http || '?')}</code>.`, 'TLS 1.3 is the current standard; older versions leak more and are weaker.');
+    const ech = tr.sni === 'encrypted';
+    set(C, 'nw_ech', 'Site name hidden from your ISP (ECH)', ech ? 'pass' : 'warn',
+      ech ? 'The browser encrypted the name of the site it was connecting to (Encrypted Client Hello).' : `The site name was sent in the clear (<code>sni=${esc(tr.sni || 'plaintext')}</code>). Your ISP or Wi-Fi owner can see every site name you visit, even on HTTPS.`,
+      'Without ECH, HTTPS hides what you do on a site but not which site. ECH needs secure DNS (DNS over HTTPS) switched on.');
+  } else {
+    set(C, 'nw_tls', 'Connection encryption (TLS)', 'skip', 'Could not reach Cloudflare’s connection test.', '');
+  }
+}
+
+// =====================================================================
+// 7. FORMS AND PAYMENTS
+// =====================================================================
+function setupAutofill(){
+  // Visible: one email field. Hidden off-screen: name, phone, address, card.
+  // A browser that fills them all at once lets a page steal details you never saw.
+  const hidden = [
+    ['name','name','Full name'],['tel','tel','Phone'],['street-address','address','Street address'],
+    ['postal-code','postal','Postcode'],['cc-name','ccname','Name on card'],['cc-number','ccnum','Card number'],['cc-exp','ccexp','Card expiry']
+  ];
+  $('afHidden').innerHTML = hidden.map(([ac, id, label]) => `<label>${label}<input id="af_${id}" name="${ac}" autocomplete="${ac}"></label>`).join('');
+}
+function checkAutofill(){
+  const ids = ['name','tel','address','postal','ccname','ccnum','ccexp'];
+  const filled = ids.filter(id => ($('af_' + id).value || '').trim());
+  const vis = ($('af_email').value || '').trim();
+  ids.forEach(id => $('af_' + id).value = ''); // wipe immediately: we only needed to know if they filled
+  $('af_email').value = '';
+  if (!vis && !filled.length){
+    set('tx', 'tx_autofill', 'Hidden autofill fields', 'skip', 'Nothing was filled. Click the email box, pick a saved suggestion, then press Check.', ''); return;
+  }
+  set('tx', 'tx_autofill', 'Hidden autofill fields', filled.length ? 'fail' : 'pass',
+    filled.length ? `When you filled one visible box, the browser also filled <b>${filled.length}</b> hidden one(s): ${esc(filled.join(', '))}. A phishing page could take those without you seeing. (The values were wiped immediately and never left this page.)` : 'Only the box you could see was filled.',
+    'Phishing pages hide extra fields so autofill hands over your address or card number along with your email.');
+}
+async function runTx(){
+  const C = 'tx';
+  if (window.ApplePaySession && ApplePaySession.canMakePayments){
+    let can = false; try { can = ApplePaySession.canMakePayments(); } catch (e) {}
+    set(C, 'tx_applepay', 'Apple Pay set up (visible to sites)', can ? 'warn' : 'pass', can ? 'Any site can see that Apple Pay is ready on this device.' : 'Not revealed.', 'Revealing saved payment methods adds to your fingerprint and tells shops you are an easy buyer.');
+  }
+  if (window.PaymentRequest){
+    set(C, 'tx_payreq', 'Payment Request API', 'info', 'Available. Sites can open the browser’s own payment sheet; card details stay with the browser until you approve.', '');
+  } else set(C, 'tx_payreq', 'Payment Request API', 'info', 'Not available.', '');
+  if (window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable){
+    let has = false; try { has = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch (e) {}
+    set(C, 'tx_passkey', 'Passkeys and Touch ID', has ? 'pass' : 'info', has ? 'Passkeys with Touch ID or Windows Hello are available. They can’t be phished like passwords.' : 'No built-in passkey support reported.', 'Passkeys are the strongest protection for logins and payments.');
+  }
+  set(C, 'tx_https', 'Form submissions encrypted', location.protocol === 'https:' ? 'pass' : 'info', location.protocol === 'https:' ? 'Forms on this page would be sent over HTTPS.' : 'This page is not on HTTPS.', '');
+  if (navigator.credentials && window.PasswordCredential) set(C, 'tx_credapi', 'Password manager API', 'info', 'Sites can ask the browser for a saved password (only with your approval).', '');
+}
+
+// =====================================================================
+// Extra tracking checks
+// =====================================================================
+const LINK_TAGS = ['fbclid','gclid','msclkid','dclid','twclid','ttclid','igshid','mc_eid','_hsenc','yclid','utm_source','utm_campaign'];
+function linkCleanUrl(){
+  return location.origin + location.pathname + '?bc_strip=1&' + LINK_TAGS.map(t => t + '=bc' + t).join('&');
+}
+function checkLinkClean(){
+  const q = new URLSearchParams(location.search);
+  if (!q.has('bc_strip')) return false;
+  const kept = LINK_TAGS.filter(t => q.has(t));
+  const stripped = LINK_TAGS.filter(t => !q.has(t));
+  set('tracking', 'tr_linkclean', 'Tracking tags removed from links', kept.length === LINK_TAGS.length ? 'warn' : kept.length ? 'warn' : 'pass',
+    (stripped.length ? `Removed: <code>${esc(stripped.join(', '))}</code>. ` : '') + (kept.length ? `Kept: <code>${esc(kept.join(', '))}</code>.` : 'All tags removed.') +
+    ' <small class="k">Tested on a link within this site; some browsers only clean links between different sites.</small>',
+    'Ad networks add these tags to links so the next site knows exactly which ad or post you clicked.');
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  return true;
+}
+async function runTracking2(){
+  const C = 'tracking';
+  // Chrome/Edge built-in ad tracking (Privacy Sandbox)
+  const apis = [];
+  if ('browsingTopics' in document) apis.push('Topics (shares your interests with ads)');
+  if ('joinAdInterestGroup' in navigator) apis.push('Protected Audience (remarketing ads)');
+  if ('attributionSrc' in HTMLAnchorElement.prototype) apis.push('Attribution Reporting (ad click measurement)');
+  if ('sharedStorage' in window) apis.push('Shared Storage (cross-site data)');
+  let topics = null;
+  if ('browsingTopics' in document){ try { topics = await withTimeout(document.browsingTopics(), 3000, null); } catch (e) { topics = null; } }
+  set(C, 'tr_sandbox', 'Built-in ad tracking features', apis.length ? 'warn' : 'pass',
+    apis.length ? 'This browser has: ' + esc(apis.join('; ')) + '.' + (Array.isArray(topics) ? ` Topics answered this page with ${topics.length} interest(s).` : ' (Topics did not answer this page, so it may be switched off in settings.)') + ' Turn these off in Settings → Privacy → Ad privacy (Chrome) or Privacy → Personalization (Edge).' : 'None of the browser-level ad tracking features are present.',
+    'Chrome and Edge can profile you for ads inside the browser itself, without cookies.');
+
+  // Timer precision (used for timing fingerprinting and Spectre-style attacks)
+  let min = Infinity, last = performance.now();
+  for (let i = 0; i < 200000 && min > 0.001; i++){ const n = performance.now(); if (n !== last){ min = Math.min(min, n - last); last = n; } }
+  const us = Math.round(min * 1000);
+  set(C, 'tr_timer', 'High-precision timer', us < 20 ? 'warn' : 'pass',
+    `Smallest step a page can measure: about <b>${us} µs</b>${window.crossOriginIsolated ? ' (page is cross-origin isolated)' : ''}.` + (us < 20 ? ' Fine enough for timing attacks.' : ' Coarse enough to blunt timing attacks.'),
+    'Precise timers let scripts measure your hardware and run Spectre-style memory attacks.');
+
+  // Ability to detect private mode via window.name carry-over etc. — reported elsewhere
+  set(C, 'tr_gpc_header', 'Sec-GPC sent with requests', navigator.globalPrivacyControl ? 'pass' : 'info', navigator.globalPrivacyControl ? 'Yes.' : 'No.', '');
+}
+
+// =====================================================================
+// Extra fingerprint checks
+// =====================================================================
+async function runFp2(parts){
+  const C = 'fp';
+  // WebGPU
+  if (navigator.gpu){
+    try {
+      const ad = await withTimeout(navigator.gpu.requestAdapter(), 3000, null);
+      const info = ad && (ad.info || (ad.requestAdapterInfo ? await ad.requestAdapterInfo() : null));
+      if (info){
+        const s = [info.vendor, info.architecture, info.device, info.description].filter(Boolean).join(' · ');
+        parts.webgpu = s;
+        set(C, 'fp_webgpu', 'WebGPU graphics details', s ? 'warn' : 'pass', s ? `Reveals <code>${esc(s)}</code>.` : 'Adapter details are blank.', 'The newer graphics interface can expose your GPU even when WebGL is masked.');
+      } else set(C, 'fp_webgpu', 'WebGPU graphics details', 'pass', 'No adapter was given to this page.', '');
+    } catch (e) {}
+  } else set(C, 'fp_webgpu', 'WebGPU graphics details', 'pass', 'WebGPU is not available.', '');
+
+  // Speech voices
+  if (window.speechSynthesis){
+    let v = speechSynthesis.getVoices();
+    if (!v.length){ await new Promise(r => { speechSynthesis.onvoiceschanged = r; setTimeout(r, 1500); }); v = speechSynthesis.getVoices(); }
+    parts.voices = v.map(x => x.name).join(',');
+    set(C, 'fp_voices', 'Text-to-speech voices', v.length > 30 ? 'warn' : 'info', `${v.length} voice(s) visible.`, 'The list of installed voices differs between computers and languages.');
+  }
+
+  // Keyboard layout
+  if (navigator.keyboard && navigator.keyboard.getLayoutMap){
+    try { const m = await navigator.keyboard.getLayoutMap(); const s = ['KeyQ','KeyW','KeyY','KeyZ','Semicolon','BracketLeft'].map(k => m.get(k)).join(''); parts.kbd = s;
+      set(C, 'fp_kbd', 'Keyboard layout', 'warn', `Readable: <code>${esc(s)}</code>.`, 'Reveals your keyboard language, which narrows your country.'); } catch (e) {}
+  } else set(C, 'fp_kbd', 'Keyboard layout', 'pass', 'Hidden.', '');
+
+  // Media codecs and maths quirks (just add to the ID)
+  const codecs = ['video/mp4; codecs="avc1.42E01E"','video/mp4; codecs="hev1.1.6.L93.B0"','video/webm; codecs="vp9"','video/webm; codecs="av01.0.05M.08"','audio/mp4; codecs="mp4a.40.2"','audio/webm; codecs="opus"','audio/flac'];
+  parts.codecs = codecs.map(c => window.MediaSource && MediaSource.isTypeSupported(c) ? 1 : 0).join('');
+  parts.math = [Math.tan(-1e300), Math.sinh(1), Math.expm1(1), Math.cbrt(Math.PI), Math.log1p(10)].join(',');
+
+  // Lie detection: spoofing that contradicts itself makes you stand out more
+  const lies = [];
+  const ua = navigator.userAgent;
+  const plat = navigator.platform || '';
+  if (/Mac OS X/.test(ua) && !/Mac|iPhone|iPad/.test(plat)) lies.push('UA says Mac, platform says ' + plat);
+  if (/Windows/.test(ua) && !/Win/.test(plat)) lies.push('UA says Windows, platform says ' + plat);
+  if (/Linux/.test(ua) && !/Android/.test(ua) && !/Linux/.test(plat)) lies.push('UA says Linux, platform says ' + plat);
+  if (/Chrome\//.test(ua) && !window.chrome && !/Edg|OPR/.test(ua)) lies.push('claims Chrome but lacks Chrome internals');
+  if (!/Chrome\//.test(ua) && /Safari\//.test(ua) && window.chrome) lies.push('claims Safari but has Chrome internals');
+  if (navigator.userAgentData){
+    const b = navigator.userAgentData.brands.find(x => /Chrom/.test(x.brand));
+    const m = ua.match(/Chrome\/(\d+)/);
+    if (b && m && b.version !== m[1]) lies.push(`Chrome version ${m[1]} in UA but ${b.version} in Client Hints`);
+  }
+  for (const [obj, prop] of [[Navigator.prototype,'hardwareConcurrency'],[Navigator.prototype,'userAgent'],[Navigator.prototype,'platform'],[Screen.prototype,'width'],[HTMLCanvasElement.prototype,'toDataURL']]){
+    try {
+      const d = Object.getOwnPropertyDescriptor(obj, prop);
+      const fn = d && (d.get || d.value);
+      if (fn && !/\[native code\]/.test(Function.prototype.toString.call(fn))) lies.push(prop + ' has been rewritten by a script or extension');
+    } catch (e) {}
+  }
+  if (screen.width && window.outerWidth > screen.width + 50) lies.push('window is wider than the screen');
+  const off = new Date().getTimezoneOffset();
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const local = new Date(new Date().toLocaleString('en-US', {timeZone: tz}));
+    const utc = new Date(new Date().toLocaleString('en-US', {timeZone: 'UTC'}));
+    const calc = Math.round((utc - local) / 60000);
+    if (Math.abs(calc - off) > 1) lies.push(`time zone ${tz} doesn’t match clock offset`);
+  } catch (e) {}
+  if (navigator.languages && navigator.languages.length && navigator.languages[0] !== navigator.language) lies.push('language lists disagree');
+  set(C, 'fp_lies', 'Fake fingerprint detection', lies.length ? 'warn' : 'pass',
+    lies.length ? 'Contradictions a tracker can spot: ' + esc(lies.join('; ')) + '. Clumsy spoofing can make you <i>more</i> unique.' : 'No contradictions found. Whatever this browser reports, it reports consistently.',
+    'Detection scripts look for spoofed values that don’t add up. Good protection hides or randomises values without contradicting itself.');
 }
 
 // =====================================================================
@@ -827,7 +1111,7 @@ function textSummary(){
 
 async function runAll(){
   $('runAll').disabled = true;
-  for (const [label, fn] of [['cookies', runCookies], ['history', runHistory], ['fingerprinting', runFp], ['trackers', runTracking]]){
+  for (const [label, fn] of [['cookies', runCookies], ['history', runHistory], ['fingerprinting', runFp], ['trackers', runTracking], ['network', runNetwork], ['payments', runTx]]){
     $('runState').textContent = 'Running ' + label + '…';
     try { await fn(); } catch (e) { console.error(e); }
   }
@@ -850,6 +1134,11 @@ function init(){
   $('runHistory').onclick = runHistory;
   $('runTracking').onclick = async () => { $('runTracking').disabled = true; await runTracking(); $('runTracking').disabled = false; };
   $('runFp').onclick = runFp;
+  $('runNetwork').onclick = async () => { $('runNetwork').disabled = true; await runNetwork(); $('runNetwork').disabled = false; };
+  $('runTx').onclick = runTx;
+  $('afCheck').onclick = checkAutofill;
+  setupAutofill();
+  $('linkClean').href = linkCleanUrl();
   document.querySelectorAll('[data-hist]').forEach(b => b.onclick = () => {
     const bad = b.dataset.hist === 'fail';
     set('wipe', 'wipe_history', 'Browsing history', bad ? 'fail' : 'pass', bad ? 'You found this page in history after the restart.' : 'You checked: this page was not in history after the restart.', 'Reported by you.');
@@ -864,7 +1153,8 @@ function init(){
   $('clearCompare').onclick = () => { compareRuns = []; renderCompare(); };
   renderCompare();
   // Coming back after a restart: offer the check right away.
-  if (location.search.length > 1 || document.cookie.includes(PFX)) showTab('wipe');
+  if (checkLinkClean()) showTab('tracking');
+  else if (location.search.length > 1 || document.cookie.includes(PFX)) showTab('wipe');
 }
 init();
 </script>
