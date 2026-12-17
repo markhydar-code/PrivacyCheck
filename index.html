@@ -1309,7 +1309,8 @@ async function runFp2(parts){
   const lies = [];
   const ua = navigator.userAgent;
   const plat = navigator.platform || '';
-  if (/Mac OS X/.test(ua) && !/Mac|iPhone|iPad/.test(plat)) lies.push('UA says Mac, platform says ' + plat);
+  // (On the nightly robot, Safari's engine runs on Linux and says so; that's the test rig, not the browser.)
+  if (/Mac OS X/.test(ua) && !/Mac|iPhone|iPad/.test(plat) && !(AUTO && /Linux/.test(plat))) lies.push('UA says Mac, platform says ' + plat);
   if (/Windows/.test(ua) && !/Win/.test(plat)) lies.push('UA says Windows, platform says ' + plat);
   if (/Linux/.test(ua) && !/Android/.test(ua) && !/Linux/.test(plat)) lies.push('UA says Linux, platform says ' + plat);
   if (/Chrome\//.test(ua) && !window.chrome && !/Edg|OPR/.test(ua)) lies.push('claims Chrome but lacks Chrome internals');

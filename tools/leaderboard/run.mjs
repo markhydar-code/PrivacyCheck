@@ -3,23 +3,52 @@
 // and writes results/latest.json for the Leaderboard tab.
 //   node tools/leaderboard/run.mjs [siteUrl]
 import { chromium, firefox, webkit } from 'playwright';
-import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, mkdirSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const SITE = process.argv[2] || 'https://markhydar-code.github.io/PrivacyCheck/';
+// Playwright switches off some privacy features to make testing easier. Put the
+// browsers' real defaults back, so the leaderboard shows browsers as people get them.
+const CHROMIUM_RESTORE = ['ThirdPartyStoragePartitioning', 'HttpsUpgrades'];
+async function chromiumOpts(channel) {
+  // Find Playwright's own --disable-features switch, then swap it for one without the privacy features.
+  const b = await chromium.launch({ channel });
+  let args = [];
+  try { args = readFileSync(`/proc/${b.process().pid}/cmdline`, 'utf8').split('\0'); } catch (e) {}
+  await b.close();
+  const orig = args.find(a => a.startsWith('--disable-features='));
+  if (!orig) return { channel };
+  const kept = orig.slice('--disable-features='.length).split(',').filter(f => !CHROMIUM_RESTORE.includes(f));
+  return { channel, ignoreDefaultArgs: [orig], args: ['--disable-features=' + kept.join(',')] };
+}
+// Firefox's shipping defaults (Enhanced Tracking Protection “Standard”, Total Cookie Protection).
+const FIREFOX_DEFAULTS = {
+  'browser.contentblocking.category': 'standard',
+  'network.cookie.cookieBehavior': 5,
+  'privacy.partition.network_state': true,
+  'privacy.partition.serviceWorkers': true,
+  'privacy.partition.always_partition_third_party_non_cookie_storage': true,
+  'privacy.trackingprotection.enabled': false,
+  'privacy.trackingprotection.pbmode.enabled': true,
+  'privacy.trackingprotection.socialtracking.enabled': true,
+  'privacy.socialtracking.block_cookies.enabled': true,
+  'privacy.trackingprotection.cryptomining.enabled': true,
+  'privacy.trackingprotection.fingerprinting.enabled': true,
+};
 const BROWSERS = [
-  { label: 'Chrome', type: chromium, opts: { channel: 'chrome' }, pick: 'Chrome' },
-  { label: 'Edge', type: chromium, opts: { channel: 'msedge' }, pick: 'Edge' },
-  { label: 'Firefox', type: firefox, opts: {}, pick: 'Firefox' },
-  { label: 'Safari engine (WebKit)', type: webkit, opts: {}, pick: 'Safari' },
+  { label: 'Chrome', type: chromium, opts: () => chromiumOpts('chrome'), pick: 'Chrome' },
+  { label: 'Edge', type: chromium, opts: () => chromiumOpts('msedge'), pick: 'Edge' },
+  { label: 'Firefox (Playwright build)', type: firefox, opts: async () => ({ firefoxUserPrefs: FIREFOX_DEFAULTS }), pick: 'Firefox' },
+  { label: 'Safari engine (WebKit on Linux)', type: webkit, opts: async () => ({}), pick: 'Safari' },
 ];
 
 // For a quick local try: PC_ONLY=chromium uses Playwright's own Chromium only.
-const LIST = process.env.PC_ONLY === 'chromium' ? [{ label: 'Chromium', type: chromium, opts: {}, pick: 'Chrome' }] : BROWSERS;
+const LIST = process.env.PC_ONLY === 'chromium' ? [{ label: 'Chromium', type: chromium, opts: () => chromiumOpts(undefined), pick: 'Chrome' }] : BROWSERS;
 
 async function open(b, dir) {
-  const ctx = await b.type.launchPersistentContext(dir, { ...b.opts, headless: !!process.env.PC_HEADLESS, viewport: { width: 1280, height: 900 } });
+  if (!b.resolved) b.resolved = await b.opts();
+  const ctx = await b.type.launchPersistentContext(dir, { ...b.resolved, headless: !!process.env.PC_HEADLESS, viewport: { width: 1280, height: 900 } });
   const page = ctx.pages()[0] || await ctx.newPage();
   return { ctx, page };
 }
