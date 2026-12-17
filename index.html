@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%90%BE%3C/text%3E%3C/svg%3E">
+<title>Privacy Check</title>
+<!-- Self-contained on purpose: no fonts, scripts or images from other sites,
+     so the page itself never contacts a tracker. The only outside requests are
+     the tracker-blocking probes and the WebRTC STUN probe, and both run only
+     when you press a button. -->
+<style>
+:root{
+  --green:#1f3d2b; --green2:#2d5a3f; --cream:#f6efe0; --paper:#fffaf0; --tan:#c79a5b;
+  --ink:#1d1d1b; --muted:#5d5a52; --line:#e2d8c3;
+  --pass:#2e7d32; --warn:#b26a00; --fail:#c62828; --info:#5d6b7a;
+}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--cream);color:var(--ink)}
+header{background:var(--green);color:var(--cream);padding:20px 24px}
+header h1{margin:0 0 4px;font-size:24px}
+header p{margin:0;opacity:.85}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.bar label{font-size:13px;opacity:.9}
+select,button,input[type=file]{font:inherit}
+select{padding:6px 8px;border-radius:8px;border:1px solid var(--tan);background:var(--paper)}
+button{padding:8px 14px;border-radius:8px;border:1px solid var(--green);background:var(--paper);color:var(--green);cursor:pointer;font-weight:600}
+button.primary{background:var(--tan);border-color:var(--tan);color:#1d1d1b}
+button:disabled{opacity:.5;cursor:default}
+main{max-width:1040px;margin:0 auto;padding:20px 16px 60px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+nav button{border-radius:999px;font-weight:500}
+nav button.on{background:var(--green);color:var(--cream)}
+section{display:none}
+section.on{display:block}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.card h2{margin:0 0 6px;font-size:18px;color:var(--green)}
+.card h3{margin:14px 0 6px;font-size:15px}
+.lead{color:var(--muted);margin:0 0 12px}
+.row{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.pill{display:inline-block;text-align:center;font-size:12px;font-weight:700;letter-spacing:.03em;border-radius:6px;padding:3px 0;color:#fff;height:fit-content}
+.pass{background:var(--pass)} .warn{background:var(--warn)} .fail{background:var(--fail)} .info,.skip{background:var(--info)} .wait{background:#9a9384}
+.name{font-weight:600}
+.detail{font-size:14px;word-break:break-word}
+.why{font-size:13px;color:var(--muted)}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+.token{font-family:ui-monospace,Menlo,monospace;font-size:22px;background:var(--cream);border:1px dashed var(--tan);border-radius:8px;padding:6px 12px;display:inline-block}
+ol.steps li{margin-bottom:6px}
+.score{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.big{font-size:44px;font-weight:800;color:var(--green);line-height:1}
+.counts span{margin-right:12px;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--cream)}
+td.c{text-align:center;font-weight:700;color:#fff}
+.note{background:#fff3d6;border:1px solid #f0d79a;border-radius:8px;padding:10px 12px;font-size:14px;margin:10px 0}
+.hidden{display:none}
+small.k{color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🐾 Privacy Check</h1>
+  <p>Tests how well this browser protects you: what it keeps after you close it, whether cookies can be spoofed, what it leaks about your history, and how easy you are to fingerprint.</p>
+  <div class="bar">
+    <label>Browser <select id="browser"></select></label>
+    <label>Window <select id="mode"><option>Normal window</option><option>Private window</option></select></label>
+    <button class="primary" id="runAll">Run all live tests</button>
+    <span id="runState" style="font-size:13px;opacity:.85"></span>
+  </div>
+</header>
+<main>
+  <div id="framed" class="note hidden">This page is running inside a frame on another site. Browsers restrict storage in frames, so results here will not match what a normal website sees. Open the page on its own for accurate results.</div>
+  <div id="insecure" class="note hidden">This page is not on HTTPS or localhost, so the browser hides some features (service workers, Cache Storage, secure cookies). Those checks will show as skipped.</div>
+  <nav id="tabs"></nav>
+
+  <section id="s-summary">
+    <div class="card">
+      <h2>Summary</h2>
+      <div class="score">
+        <div><div class="big" id="scoreNum">–</div><small class="k">privacy score</small></div>
+        <div class="counts" id="counts">Press <b>Run all live tests</b> to start.</div>
+      </div>
+      <p class="lead" style="margin-top:12px">The score counts every pass as 1 and every warning as ½. The “Wipe on exit” test needs a browser restart, so run it separately from its tab and it joins the score when you check.</p>
+      <div class="bar">
+        <button id="saveRun">Download this report (.json)</button>
+        <button id="addCompare">Add this run to Compare</button>
+        <button id="copySum">Copy text summary</button>
+      </div>
+    </div>
+    <div id="summaryList"></div>
+  </section>
+
+  <section id="s-wipe">
+    <div class="card">
+      <h2>Wipe on exit</h2>
+      <p class="lead">The most important test for private browsing. We hide a marker in every place a website can store data, you close the browser, and then we look for leftovers.</p>
+      <h3>Step 1: plant markers</h3>
+      <button class="primary" id="plant">Plant markers</button>
+      <div id="planted" class="hidden" style="margin-top:12px">
+        Your marker word is <span class="token" id="tokenOut"></span>
+        <ol class="steps">
+          <li><b>Normal window:</b> quit the browser completely (⌘Q on Mac, close every window on Windows), wait 5 seconds, then open it again.<br><b>Private window:</b> close <i>every</i> private window, then open a new private window.</li>
+          <li>Come back to this exact address: <code id="hereUrl"></code></li>
+          <li>Open the <b>Wipe on exit</b> tab and press <b>Check for leftovers</b>.</li>
+        </ol>
+      </div>
+      <div id="plantRows"></div>
+      <h3>Step 2: after the restart</h3>
+      <button class="primary" id="check">Check for leftovers</button>
+      <div id="checkNote" class="note hidden"></div>
+      <div id="wipeRows"></div>
+      <h3>Step 3: check history by hand</h3>
+      <p class="lead">Websites can’t read your history list, so this one is up to you. After the restart, open History (⌘Y on Mac, Ctrl+H on Windows) and search for your marker word. Then type the word into the address bar and see if it suggests this page.</p>
+      <div class="bar">
+        <button data-hist="pass">Nothing found</button>
+        <button data-hist="fail">It showed up</button>
+      </div>
+      <div id="histRow"></div>
+    </div>
+  </section>
+
+  <section id="s-cookies">
+    <div class="card">
+      <h2>Cookie spoofing</h2>
+      <p class="lead">Cookies named <code>__Host-</code> or <code>__Secure-</code> are meant to be trustworthy: browsers only accept them over HTTPS and from the site itself. Attackers try to fake them so a site trusts a planted login or session cookie. Each test tries a known trick; a good browser refuses all of them.</p>
+      <button id="runCookies">Run cookie tests</button>
+      <div id="cookieRows"></div>
+    </div>
+  </section>
+
+  <section id="s-history">
+    <div class="card">
+      <h2>History leaks</h2>
+      <p class="lead">Can a website learn where else you have been?</p>
+      <button id="runHistory">Run history tests</button>
+      <div id="historyRows"></div>
+    </div>
+  </section>
+
+  <section id="s-tracking">
+    <div class="card">
+      <h2>Trackers and leaks</h2>
+      <p class="lead">Does the browser block known trackers and ad networks, hide your IP address from WebRTC, and send privacy signals? The tracker test asks the browser to reach each tracker’s address without running any of its code.</p>
+      <button id="runTracking">Run tracking tests</button>
+      <div id="trackingRows"></div>
+    </div>
+  </section>
+
+  <section id="s-fp">
+    <div class="card">
+      <h2>Fingerprinting</h2>
+      <p class="lead">Even with cookies wiped, sites can recognise you from details of your device: graphics card, fonts, screen, audio hardware. Browsers that protect you either hide these details or add random noise so the fingerprint keeps changing.</p>
+      <button id="runFp">Run fingerprint tests</button>
+      <div id="fpId" class="hidden" style="margin:12px 0">Your fingerprint ID: <span class="token" id="fpOut"></span>
+        <div class="why" style="margin-top:6px">Open this page in a normal window and a private window, and again after a restart. If the ID stays the same, sites can tell it is you even after every cookie is gone.</div></div>
+      <div id="fpRows"></div>
+    </div>
+  </section>
+
+  <section id="s-compare">
+    <div class="card">
+      <h2>Compare browsers</h2>
+      <p class="lead">Run the tests in Edge, Chrome and DuckDuckGo (normal and private), press <b>Download this report</b> in each, then load all the files here to see them side by side. Nothing is uploaded; the files are read on this computer only.</p>
+      <div class="bar"><input type="file" id="loadFiles" accept=".json,application/json" multiple><button id="clearCompare">Clear</button></div>
+      <div id="compareOut" style="margin-top:14px;overflow-x:auto"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+'use strict';
+const PFX = 'barkcheck';
+const VERSION = 1;
+const R = {};            // results by test id
+let compareRuns = [];
+let plantedThisLoad = false;
+let fingerprintId = null;
+
+const CATS = {
+  wipe: 'Wipe on exit', cookies: 'Cookie spoofing', history: 'History leaks',
+  tracking: 'Trackers and leaks', fp: 'Fingerprinting'
+};
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const withTimeout = (p, ms, val) => Promise.race([p, sleep(ms).then(() => val)]);
+
+// ---------- small hash (FNV-1a 64-bit as two 32-bit halves), no secure context needed
+function hash(str){
+  let h1 = 0x811c9dc5, h2 = 0x01000193 ^ 0x9e3779b9;
+  for (let i = 0; i < str.length; i++){
+    const c = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 16777619) >>> 0;
+    h2 = Math.imul(h2 ^ c, 2246822519) >>> 0;
+  }
+  return (h1.toString(16).padStart(8,'0') + h2.toString(16).padStart(8,'0'));
+}
+
+// ---------- browser detection (user can override)
+const BROWSERS = ['Edge','Chrome','DuckDuckGo','Brave','Safari','Firefox','BarkBrowse','Other'];
+function detectBrowser(){
+  const ua = navigator.userAgent;
+  const brands = ((navigator.userAgentData && navigator.userAgentData.brands) || []).map(b => b.brand).join(',');
+  if (/Ddg|DuckDuckGo/i.test(ua)) return 'DuckDuckGo';
+  if (/Edg\//.test(ua) || /Edge/.test(brands)) return 'Edge';
+  if (navigator.brave || /Brave/.test(brands)) return 'Brave';
+  if (/Firefox\//.test(ua)) return 'Firefox';
+  if (/Chrome\//.test(ua)) return 'Chrome';
+  if (/Safari\//.test(ua)) return 'Safari';   // DuckDuckGo on Mac looks like Safari: pick it in the menu
+  return 'Other';
+}
+
+// ---------- result handling and rendering
+function set(cat, id, name, status, detail, why){
+  R[id] = {cat, id, name, status, detail: detail || '', why: why || ''};
+  renderCat(cat);
+  renderSummary();
+}
+function rowHtml(r){
+  const label = {pass:'PASS',warn:'WARN',fail:'FAIL',info:'INFO',skip:'SKIP',wait:'…'}[r.status];
+  return `<div class="row"><span class="pill ${r.status}">${label}</span><div><div class="name">${esc(r.name)}</div>`+
+    `<div class="detail">${r.detail}</div>${r.why ? `<div class="why">${esc(r.why)}</div>` : ''}</div></div>`;
+}
+const CAT_TARGET = {wipe:'wipeRows', cookies:'cookieRows', history:'historyRows', tracking:'trackingRows', fp:'fpRows'};
+function renderCat(cat){
+  const rows = Object.values(R).filter(r => r.cat === cat && r.id !== 'wipe_history');
+  $(CAT_TARGET[cat]).innerHTML = rows.map(rowHtml).join('');
+  if (cat === 'wipe' && R.wipe_history) $('histRow').innerHTML = rowHtml(R.wipe_history);
+}
+function scored(){ return Object.values(R).filter(r => ['pass','warn','fail'].includes(r.status)); }
+function renderSummary(){
+  const s = scored();
+  const n = {pass:0,warn:0,fail:0};
+  s.forEach(r => n[r.status]++);
+  if (s.length){
+    $('scoreNum').textContent = Math.round(100 * (n.pass + n.warn / 2) / s.length);
+    $('counts').innerHTML = `<span style="color:var(--pass)">${n.pass} passed</span><span style="color:var(--warn)">${n.warn} warnings</span><span style="color:var(--fail)">${n.fail} failed</span>`;
+  }
+  const bad = s.filter(r => r.status !== 'pass').sort((a,b) => (a.status === 'fail' ? -1 : 1) - (b.status === 'fail' ? -1 : 1));
+  $('summaryList').innerHTML = bad.length ? `<div class="card"><h2>Problems found</h2>${bad.map(r => rowHtml({...r, name: CATS[r.cat] + ': ' + r.name})).join('')}</div>` : '';
+}
+
+// ---------- tabs
+const TABS = [['summary','Summary'],['wipe','Wipe on exit'],['cookies','Cookie spoofing'],['history','History'],['tracking','Trackers & leaks'],['fp','Fingerprinting'],['compare','Compare']];
+function showTab(id){
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === 's-' + id));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === id));
+}
+
+// =====================================================================
+// 1. WIPE ON EXIT
+// =====================================================================
+const STORES = [
+  ['cookie_persist','Saved cookie (1-year expiry)','A long-lived cookie, the kind used to keep you logged in or tracked for months.'],
+  ['cookie_session','Session cookie','Should vanish when the browser closes, but “continue where you left off” often keeps it.'],
+  ['localStorage','Local storage','The most common place sites keep IDs and settings.'],
+  ['sessionStorage','Session storage','Per-tab storage. It should only come back if the browser restores your tabs.'],
+  ['indexedDB','IndexedDB database','A full database inside the browser; trackers use it as a backup copy of cookies.'],
+  ['cacheStorage','Cache Storage','Offline storage for web apps; can hold an ID that survives cookie clearing.'],
+  ['opfs','Private file system','A hidden per-site file system; newer and often forgotten by “clear data” buttons.'],
+  ['serviceWorker','Service worker','A background script that can run without the page open and re-plant cookies.'],
+  ['httpCache','Web page cache','Cached files can be used as “supercookies”. Best-effort check: some servers prevent caching.'],
+];
+
+function makeToken(){
+  const words = ['amber','bison','cedar','delta','ember','fjord','grove','hazel','iris','juniper','kestrel','lumen','maple','nova','otter','pine','quartz','raven','sable','tundra'];
+  const r = new Uint32Array(2); crypto.getRandomValues(r);
+  return words[r[0] % words.length] + '-' + words[(r[0] >>> 8) % words.length] + '-' + (r[1] % 9000 + 1000);
+}
+function readCookie(name){
+  const m = document.cookie.split(/;\s*/).find(c => c.startsWith(name + '='));
+  return m ? decodeURIComponent(m.slice(name.length + 1)) : null;
+}
+function idbOpen(){
+  return new Promise((res, rej) => {
+    const req = indexedDB.open(PFX, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('m');
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => rej(req.error);
+  });
+}
+async function idbPut(token){
+  const db = await idbOpen();
+  await new Promise((res, rej) => { const tx = db.transaction('m','readwrite'); tx.objectStore('m').put(token,'token'); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+  db.close();
+}
+async function idbGet(){
+  // Avoid creating the database just by looking: list first where supported.
+  if (indexedDB.databases){
+    const dbs = await indexedDB.databases();
+    if (!dbs.some(d => d.name === PFX)) return null;
+  }
+  const db = await idbOpen();
+  const v = await new Promise((res) => { const tx = db.transaction('m','readonly'); const g = tx.objectStore('m').get('token'); g.onsuccess = () => res(g.result || null); g.onerror = () => res(null); });
+  db.close();
+  return v;
+}
+const MARKER_URL = 'marker.txt?' + PFX + '=1';
+
+async function plantAll(){
+  const token = makeToken();
+  const out = {};
+  const tryDo = async (k, fn) => { try { await fn(); out[k] = 'planted'; } catch (e) { out[k] = 'unsupported: ' + (e && e.message || e); } };
+  await tryDo('cookie_persist', () => { document.cookie = `${PFX}_persist=${token}; max-age=31536000; path=/; SameSite=Lax`; if (readCookie(PFX + '_persist') !== token) throw new Error('browser refused the cookie'); });
+  await tryDo('cookie_session', () => { document.cookie = `${PFX}_session=${token}; path=/; SameSite=Lax`; if (readCookie(PFX + '_session') !== token) throw new Error('browser refused the cookie'); });
+  await tryDo('localStorage', () => localStorage.setItem(PFX, token));
+  await tryDo('sessionStorage', () => sessionStorage.setItem(PFX, token));
+  await tryDo('indexedDB', () => idbPut(token));
+  await tryDo('cacheStorage', async () => { if (!self.caches) throw new Error('not available'); const c = await caches.open(PFX); await c.put(new Request('barkcheck-token'), new Response(token)); });
+  await tryDo('opfs', async () => {
+    if (!navigator.storage || !navigator.storage.getDirectory) throw new Error('not available');
+    const dir = await navigator.storage.getDirectory();
+    const fh = await dir.getFileHandle(PFX + '.txt', {create: true});
+    if (!fh.createWritable) throw new Error('write not supported here');
+    const w = await fh.createWritable(); await w.write(token); await w.close();
+  });
+  await tryDo('serviceWorker', async () => {
+    if (!navigator.serviceWorker) throw new Error('not available');
+    await withTimeout(navigator.serviceWorker.register('sw.js?' + PFX + '=' + encodeURIComponent(token), {scope: './'}), 5000);
+  });
+  await tryDo('httpCache', async () => { const r = await fetch(MARKER_URL, {cache: 'reload'}); if (!r.ok) throw new Error('marker.txt missing'); await r.text(); });
+  try { localStorage.setItem(PFX + '_planted', JSON.stringify({token, at: Date.now()})); } catch (e) {}
+  document.title = 'Privacy Check ' + token;
+  try { history.replaceState(null, '', location.pathname + '?' + token); } catch (e) {}
+  plantedThisLoad = true;
+  return {token, out};
+}
+
+async function checkAll(){
+  const found = {};
+  const tryGet = async (k, fn) => { try { const v = await fn(); found[k] = v ? {v} : {v: null}; } catch (e) { found[k] = {err: (e && e.message) || String(e)}; } };
+  await tryGet('cookie_persist', () => readCookie(PFX + '_persist'));
+  await tryGet('cookie_session', () => readCookie(PFX + '_session'));
+  await tryGet('localStorage', () => localStorage.getItem(PFX));
+  await tryGet('sessionStorage', () => sessionStorage.getItem(PFX));
+  await tryGet('indexedDB', () => idbGet());
+  await tryGet('cacheStorage', async () => {
+    if (!self.caches) throw new Error('not available');
+    if (!(await caches.has(PFX))) return null;
+    const r = await (await caches.open(PFX)).match('barkcheck-token');
+    return r ? r.text() : null;
+  });
+  await tryGet('opfs', async () => {
+    if (!navigator.storage || !navigator.storage.getDirectory) throw new Error('not available');
+    const dir = await navigator.storage.getDirectory();
+    try { const fh = await dir.getFileHandle(PFX + '.txt'); return (await (await fh.getFile()).text()) || null; }
+    catch (e) { if (e.name === 'NotFoundError' || e.name === 'TypeError') return null; throw e; }
+  });
+  await tryGet('serviceWorker', async () => {
+    if (!navigator.serviceWorker) throw new Error('not available');
+    const regs = await withTimeout(navigator.serviceWorker.getRegistrations(), 4000, []);
+    for (const reg of regs){
+      const w = reg.active || reg.waiting || reg.installing;
+      if (w && w.scriptURL.includes(PFX + '=')) return decodeURIComponent(w.scriptURL.split(PFX + '=')[1]);
+    }
+    return null;
+  });
+  await tryGet('httpCache', async () => {
+    try { const r = await fetch(MARKER_URL, {cache: 'only-if-cached', mode: 'same-origin'}); return r.ok ? 'cached copy of marker.txt' : null; }
+    catch (e) { return null; }
+  });
+  return found;
+}
+
+async function onPlant(){
+  $('plant').disabled = true;
+  const {token, out} = await plantAll();
+  $('tokenOut').textContent = token;
+  $('hereUrl').textContent = location.origin + location.pathname;
+  $('planted').classList.remove('hidden');
+  $('plantRows').innerHTML = STORES.map(([k, name]) => {
+    const ok = out[k] === 'planted';
+    return rowHtml({status: ok ? 'info' : 'skip', name, detail: ok ? 'Marker planted.' : esc(out[k])});
+  }).join('');
+  $('plant').disabled = false;
+}
+
+async function onCheck(){
+  $('check').disabled = true;
+  const found = await checkAll();
+  let survived = 0, tested = 0;
+  for (const [k, name, why] of STORES){
+    const f = found[k];
+    if (f.err){ set('wipe', 'wipe_' + k, name, 'skip', 'Not available in this browser: ' + esc(f.err), why); continue; }
+    tested++;
+    if (f.v){ survived++; set('wipe', 'wipe_' + k, name, 'fail', `Survived. Found marker <code>${esc(String(f.v).slice(0,60))}</code>.`, why); }
+    else set('wipe', 'wipe_' + k, name, 'pass', 'Wiped. No marker left.', why);
+  }
+  let planted = null;
+  try { planted = JSON.parse(localStorage.getItem(PFX + '_planted') || 'null'); } catch (e) {}
+  const note = $('checkNote');
+  if (plantedThisLoad){
+    note.innerHTML = '<b>You haven’t restarted yet.</b> These results show the markers right after planting. Close the browser (or every private window), reopen this page, and check again.';
+  } else if (!survived){
+    note.innerHTML = '<b>No markers survived.</b> If you planted them before closing, this browser wiped everything we can see. If you never planted any, go back to Step 1.';
+  } else {
+    note.innerHTML = `<b>${survived} of ${tested} storage areas kept data after the restart.</b>` + (planted ? ` Planted ${new Date(planted.at).toLocaleString()} with marker <code>${esc(planted.token)}</code>.` : '');
+  }
+  note.classList.remove('hidden');
+  $('check').disabled = false;
+}
+
+// =====================================================================
+// 2. COOKIE SPOOFING
+// =====================================================================
+function cookieNames(){ return document.cookie.split(/;\s*/).filter(Boolean).map(c => c.split('=')[0]); }
+function hasCookieStr(s){ return document.cookie.split(/;\s*/).includes(s); }
+function killCookie(name){ document.cookie = `${name}=; max-age=0; path=/`; document.cookie = `${name}=; max-age=0; path=/; Secure`; }
+
+async function runCookies(){
+  const C = 'cookies';
+  const secureCtx = window.isSecureContext;
+
+  // A. Nameless cookie that pretends to be a __Host- cookie
+  document.cookie = '=__Host-bcspoof=1; path=/';
+  const nameless = hasCookieStr('__Host-bcspoof=1');
+  document.cookie = '=; max-age=0; path=/';
+  set(C, 'ck_nameless', 'Nameless cookie disguised as __Host-', nameless ? 'fail' : 'pass',
+    nameless ? 'The browser accepted a cookie with no name whose value reads <code>__Host-bcspoof=1</code>. Servers read it as a real __Host- cookie.' : 'Rejected. A nameless cookie could not imitate a __Host- cookie.',
+    'This trick let attackers on a shared or insecure network plant a fake trusted cookie (fixed in modern browsers in 2022).');
+
+  // B. __Host- without Secure
+  document.cookie = '__Host-bcnosec=1; path=/';
+  const hostNoSec = cookieNames().includes('__Host-bcnosec');
+  killCookie('__Host-bcnosec');
+  set(C, 'ck_host_nosec', '__Host- cookie without “Secure”', hostNoSec ? 'fail' : 'pass',
+    hostNoSec ? 'Accepted a __Host- cookie that is not marked Secure.' : 'Rejected, as the rules require.',
+    'A __Host- cookie must come over HTTPS. Accepting it without Secure lets an attacker on plain HTTP forge it.');
+
+  // C. __Host- with a Domain attribute (would let a subdomain set it)
+  document.cookie = `__Host-bcdomain=1; Secure; path=/; domain=${location.hostname}`;
+  const hostDom = cookieNames().includes('__Host-bcdomain');
+  killCookie('__Host-bcdomain'); document.cookie = `__Host-bcdomain=; max-age=0; Secure; path=/; domain=${location.hostname}`;
+  set(C, 'ck_host_domain', '__Host- cookie with a Domain', hostDom ? 'fail' : 'pass',
+    hostDom ? 'Accepted a __Host- cookie scoped to a domain, so subdomains could overwrite it.' : 'Rejected, as the rules require.',
+    '__Host- cookies are locked to one exact host so another subdomain cannot plant them (“cookie tossing”).');
+
+  // D. Control: a correctly formed __Host- cookie should work
+  if (secureCtx){
+    document.cookie = '__Host-bcok=1; Secure; path=/';
+    const okRoot = cookieNames().includes('__Host-bcok');
+    killCookie('__Host-bcok');
+    set(C, 'ck_host_root', 'Correct __Host- cookie (control)', okRoot ? 'pass' : 'warn',
+      okRoot ? 'A correctly formed __Host- cookie works, so the refusals here are real protections, not just cookies being off.' : 'Even a correct __Host- cookie was refused. Cookies may be blocked entirely, which makes the other results less meaningful.',
+      'Control test.');
+  } else {
+    set(C, 'ck_host_root', 'Correct __Host- cookie (control)', 'skip', 'Needs HTTPS or localhost.', 'Control test.');
+  }
+
+  // E. __Secure- without Secure
+  document.cookie = '__Secure-bcnosec=1; path=/';
+  const secNoSec = cookieNames().includes('__Secure-bcnosec');
+  killCookie('__Secure-bcnosec');
+  set(C, 'ck_secure_nosec', '__Secure- cookie without “Secure”', secNoSec ? 'fail' : 'pass',
+    secNoSec ? 'Accepted.' : 'Rejected, as the rules require.',
+    'Same idea as __Host-, slightly weaker: the cookie must be marked Secure.');
+
+  // F. Lower-case prefix
+  document.cookie = '__host-bclower=1; path=/';
+  const lower = cookieNames().includes('__host-bclower');
+  killCookie('__host-bclower');
+  set(C, 'ck_lowercase', 'Lower-case “__host-” prefix', lower ? 'warn' : 'pass',
+    lower ? 'Accepted <code>__host-</code> without Secure. Servers that ignore case would trust it.' : 'Rejected. The browser checks the prefix in any letter case.',
+    'Some server frameworks treat cookie names case-insensitively, so a lower-case prefix can impersonate a protected cookie.');
+
+  // G. Unicode whitespace before the prefix
+  document.cookie = '\u00A0__Host-bcnbsp=1; path=/';
+  document.cookie = '\u2000__Secure-bcuni=1; path=/';
+  const uni = cookieNames().some(n => /__Host-bcnbsp|__Secure-bcuni/.test(n));
+  killCookie('\u00A0__Host-bcnbsp'); killCookie('\u2000__Secure-bcuni');
+  set(C, 'ck_unicode', 'Hidden-space prefix trick', uni ? 'warn' : 'pass',
+    uni ? 'Accepted a cookie whose name starts with an invisible space followed by a protected prefix. Servers that trim spaces will read it as a real protected cookie.' : 'Rejected.',
+    'A 2024 research trick: invisible Unicode spaces slip past the browser’s prefix check, then the server strips them.');
+
+  // H. Public suffix (only testable on known shared hosts)
+  const ps = ['github.io','pages.dev','netlify.app','vercel.app'].find(s => location.hostname.endsWith('.' + s));
+  if (ps){
+    document.cookie = `bcsuffix=1; path=/; domain=${ps}`;
+    const suf = readCookie('bcsuffix') !== null;
+    document.cookie = `bcsuffix=; max-age=0; path=/; domain=${ps}`;
+    set(C, 'ck_suffix', 'Cookie for every site on ' + ps, suf ? 'fail' : 'pass',
+      suf ? `Accepted a cookie for all of ${esc(ps)}, which every other site there could read and overwrite.` : 'Rejected. Shared hosting domains are protected.',
+      'Browsers keep a list of shared domains so one site cannot set cookies for all its neighbours.');
+  } else {
+    set(C, 'ck_suffix', 'Cookie for a whole shared domain', 'skip', 'Only testable when this page is hosted on a shared domain such as github.io.', '');
+  }
+
+  // I. Third-party cookies (only when framed)
+  if (window.top !== window.self){
+    document.cookie = 'bc3p=1; path=/; SameSite=None; Secure';
+    const tp = readCookie('bc3p') !== null; killCookie('bc3p');
+    set(C, 'ck_thirdparty', 'Third-party cookies', tp ? 'fail' : 'pass', tp ? 'This page is inside another site’s frame and could still set a cookie.' : 'Blocked inside another site’s frame.', 'Third-party cookies are the classic cross-site tracker.');
+  } else {
+    set(C, 'ck_thirdparty', 'Third-party cookies', 'skip',
+      'Needs a second website to test. Check the browser’s own setting: Chrome and Edge allow them by default, DuckDuckGo blocks them.', 'Third-party cookies are the classic cross-site tracker.');
+  }
+  set(C, 'ck_enabled', 'Cookies switched on', navigator.cookieEnabled ? 'info' : 'info', navigator.cookieEnabled ? 'Yes.' : 'No. Most cookie tests above prove little with cookies off.', '');
+}
+
+// =====================================================================
+// 3. HISTORY LEAKS
+// =====================================================================
+async function runHistory(){
+  const C = 'history';
+  // :visited sniffing — the page is definitely visited (we're on it)
+  const st = document.createElement('style');
+  st.textContent = 'a.bcv{color:rgb(1,2,3)} a.bcv:visited{color:rgb(250,0,0)}';
+  document.head.appendChild(st);
+  const a = document.createElement('a'); a.className = 'bcv'; a.href = location.href; a.textContent = 'x';
+  a.style.position = 'absolute'; a.style.left = '-9999px'; document.body.appendChild(a);
+  await sleep(150);
+  const col = getComputedStyle(a).color;
+  a.remove(); st.remove();
+  set(C, 'hi_visited', 'Visited-link sniffing', col === 'rgb(250, 0, 0)' ? 'fail' : 'pass',
+    col === 'rgb(250, 0, 0)' ? 'This page could read the “visited” colour of a link, so it can test which sites you have been to.' : 'The browser hides whether a link was visited.',
+    'A page can list thousands of links and check which ones you visited. Browsers now lie to scripts about visited colours.');
+
+  // Visited-link partitioning: can site A see links you visited on site B? Approximate with a link that
+  // definitely isn't visited here (a random URL). Only reported as info.
+  set(C, 'hi_length', 'Tab history length', 'info', `This tab reports <b>${history.length}</b> page(s) in its back/forward list.`,
+    'Sites can read the count (not the addresses). A fresh tab shows 1 or 2.');
+
+  const ref = document.referrer;
+  set(C, 'hi_referrer', 'Where you came from', ref ? 'warn' : 'pass',
+    ref ? `The browser told this page you came from <code>${esc(ref)}</code>.` : 'No referrer was sent to this page (or you typed the address).',
+    'Browsers send the previous page’s address to the next site. Modern defaults trim it to the domain; private browsers trim more.');
+
+  set(C, 'hi_opener', 'Link to the page that opened this one', window.opener ? 'warn' : 'pass',
+    window.opener ? 'This page can reach back into the tab that opened it.' : 'No link back to the opening page.', 'An opener link lets a site redirect the original tab (“tab-nabbing”).');
+
+  // Session restore hint
+  const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  if (nav) set(C, 'hi_navtype', 'How this page was opened', 'info', `Navigation type: <code>${esc(nav.type)}</code>. “back_forward” after a restart means the browser restored your tabs.`, '');
+}
+
+// =====================================================================
+// 4. TRACKERS AND LEAKS
+// =====================================================================
+const TRACKERS = [
+  ['Google Analytics','https://www.google-analytics.com/analytics.js'],
+  ['Google Tag Manager','https://www.googletagmanager.com/gtag/js?id=G-TEST'],
+  ['DoubleClick ads','https://securepubads.g.doubleclick.net/tag/js/gpt.js'],
+  ['Facebook Pixel','https://connect.facebook.net/en_US/fbevents.js'],
+  ['Microsoft Bing Ads','https://bat.bing.com/bat.js'],
+  ['Microsoft Clarity','https://www.clarity.ms/tag/test'],
+  ['Hotjar','https://script.hotjar.com/modules.js'],
+  ['comScore','https://sb.scorecardresearch.com/beacon.js'],
+  ['Criteo','https://static.criteo.net/js/ld/publishertag.js'],
+  ['Taboola','https://cdn.taboola.com/libtrc/loader.js'],
+  ['TikTok Pixel','https://analytics.tiktok.com/i18n/pixel/events.js'],
+  ['ExoClick (adult ads)','https://a.magsrv.com/ad-provider.js'],
+  ['TrafficJunky (adult ads)','https://ads.trafficjunky.net/'],
+  ['Amazon ads','https://c.amazon-adsystem.com/aax2/apstag.js'],
+];
+async function probe(url){
+  const t0 = performance.now();
+  try {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 7000);
+    try { await fetch(url, {mode: 'no-cors', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ctl.signal}); }
+    finally { clearTimeout(timer); }
+    return {ok: true, ms: Math.round(performance.now() - t0)};
+  } catch (e) {
+    return {ok: false, err: (e && e.message) || String(e), ms: Math.round(performance.now() - t0)};
+  }
+}
+async function runTracking(){
+  const C = 'tracking';
+  set(C, 'tr_block', 'Tracker and ad blocking', 'wait', 'Testing ' + TRACKERS.length + ' trackers…', '');
+  const control = await probe('https://en.wikipedia.org/static/favicon/wikipedia.ico');
+  const res = await Promise.all(TRACKERS.map(([n, u]) => probe(u).then(r => ({n, u, ...r}))));
+  const reached = res.filter(r => r.ok), blocked = res.filter(r => !r.ok);
+  const list = res.map(r => `${r.ok ? '❌ reachable' : '✅ blocked'} ${esc(r.n)}`).join('<br>');
+  let status = reached.length === 0 ? 'pass' : reached.length <= 3 ? 'warn' : 'fail';
+  let detail = `Blocked <b>${blocked.length} of ${res.length}</b> trackers.<br>${list}`;
+  if (!control.ok){ status = 'skip'; detail = 'Could not reach a normal site either (Wikipedia), so the network may be offline or filtered. Results are not reliable.<br>' + list; }
+  set(C, 'tr_block', 'Tracker and ad blocking', status, detail,
+    'Chrome and Edge do not block trackers by default (Edge has a “Strict” setting). DuckDuckGo blocks most third-party trackers. A VPN or network blocker can also cause blocks.');
+
+  // Global Privacy Control / Do Not Track
+  const gpc = navigator.globalPrivacyControl;
+  set(C, 'tr_gpc', 'Global Privacy Control signal', gpc ? 'pass' : 'warn', gpc ? 'Sent. Sites are told not to sell or share your data (legally binding in California and some other states).' : 'Not sent.', 'GPC is the modern opt-out signal; DuckDuckGo sends it by default.');
+  set(C, 'tr_dnt', 'Do Not Track signal', 'info', navigator.doNotTrack === '1' ? 'On. Note: most sites ignore it, and turning it on makes you slightly more unique.' : 'Off. That is fine: DNT is retired and mostly ignored.', '');
+
+  // WebRTC IP leak
+  set(C, 'tr_webrtc', 'WebRTC IP address leak', 'wait', 'Asking WebRTC for addresses…', '');
+  const w = await webrtcLeak();
+  set(C, 'tr_webrtc', 'WebRTC IP address leak', w.status, w.detail,
+    'WebRTC (used for video calls) can reveal your real home or local IP address to any site, even behind some VPNs.');
+
+  // Permissions already granted
+  const perms = ['geolocation','notifications','camera','microphone','clipboard-read','persistent-storage','midi'];
+  const granted = [];
+  if (navigator.permissions){
+    for (const p of perms){ try { const s = await navigator.permissions.query({name: p}); if (s.state === 'granted') granted.push(p); } catch (e) {} }
+    set(C, 'tr_perms', 'Permissions already granted to this site', granted.length ? 'warn' : 'pass', granted.length ? 'Granted without asking: ' + granted.join(', ') : 'None.', 'Permissions should not carry over into a private window or after a wipe.');
+  }
+
+  // Private-mode detectability (storage quota heuristic)
+  if (navigator.storage && navigator.storage.estimate){
+    try {
+      const {quota} = await navigator.storage.estimate();
+      const mb = Math.round(quota / 1048576);
+      set(C, 'tr_quota', 'Storage quota visible to sites', 'info', `About <b>${mb.toLocaleString()} MB</b>. Private windows in some browsers report a much smaller number, which lets sites guess you are in private mode.`, '');
+    } catch (e) {}
+  }
+
+  set(C, 'tr_battery', 'Battery status exposed', navigator.getBattery ? 'warn' : 'pass', navigator.getBattery ? 'Sites can read your battery level and charging state.' : 'Hidden.', 'Battery level was used to link visitors across sites; Firefox and Safari removed it.');
+  set(C, 'tr_https', 'Secure connection', location.protocol === 'https:' ? 'pass' : 'info', location.protocol === 'https:' ? 'This page is on HTTPS.' : 'This page is on ' + esc(location.protocol) + ' (fine for a local test).', '');
+}
+
+async function webrtcLeak(){
+  if (!window.RTCPeerConnection) return {status: 'pass', detail: 'WebRTC is turned off in this browser, so it cannot leak anything.'};
+  const ips = new Set(), mdns = new Set(), pub = new Set();
+  try {
+    const pc = new RTCPeerConnection({iceServers: [{urls: 'stun:stun.l.google.com:19302'}]});
+    pc.createDataChannel('x');
+    pc.onicecandidate = (e) => {
+      if (!e.candidate || !e.candidate.candidate) return;
+      const parts = e.candidate.candidate.split(' ');
+      const addr = parts[4], typ = parts[7];
+      if (!addr) return;
+      if (addr.endsWith('.local')) mdns.add(addr);
+      else if (typ === 'srflx') pub.add(addr);
+      else ips.add(addr);
+    };
+    await pc.setLocalDescription(await pc.createOffer());
+    await sleep(3500);
+    pc.close();
+  } catch (e) { return {status: 'skip', detail: 'WebRTC test failed: ' + esc(e.message)}; }
+  const priv = [...ips].filter(ip => /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|fe80:|fd|fc|169\.254\.)/i.test(ip));
+  const parts = [];
+  if (priv.length) parts.push(`Your <b>local network address</b> leaked: <code>${esc(priv.join(', '))}</code>.`);
+  if (mdns.size) parts.push('Local address hidden behind a random <code>.local</code> name (good).');
+  if (pub.size) parts.push(`Your <b>public IP</b> as seen by WebRTC: <code>${esc([...pub].join(', '))}</code>. If you use a VPN, this should be the VPN’s address. If it is your home address, the VPN is leaking.`);
+  if (!parts.length) parts.push('No addresses were revealed.');
+  const status = priv.length ? 'fail' : pub.size ? 'warn' : 'pass';
+  return {status, detail: parts.join('<br>')};
+}
+
+// =====================================================================
+// 5. FINGERPRINTING
+// =====================================================================
+function canvasPrint(){
+  const c = document.createElement('canvas'); c.width = 280; c.height = 60;
+  const x = c.getContext('2d');
+  x.textBaseline = 'top'; x.font = '16px "Arial"'; x.fillStyle = '#f60'; x.fillRect(120, 5, 70, 25);
+  x.fillStyle = '#069'; x.fillText('Privacy Check 🐾 Ωmega', 4, 12);
+  x.fillStyle = 'rgba(102,204,0,0.7)'; x.fillText('Privacy Check 🐾 Ωmega', 6, 16);
+  x.beginPath(); x.arc(240, 30, 20, 0, Math.PI * 2); x.fillStyle = 'rgba(200,0,120,.5)'; x.fill();
+  return c.toDataURL();
+}
+function solidPixelTest(){
+  const c = document.createElement('canvas'); c.width = 10; c.height = 10;
+  const x = c.getContext('2d'); x.fillStyle = 'rgb(10,20,30)'; x.fillRect(0, 0, 10, 10);
+  const d = x.getImageData(0, 0, 10, 10).data;
+  for (let i = 0; i < d.length; i += 4) if (d[i] !== 10 || d[i+1] !== 20 || d[i+2] !== 30) return true;
+  return false;
+}
+function webglInfo(){
+  try {
+    const c = document.createElement('canvas');
+    const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+    if (!gl) return null;
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    return {
+      vendor: ext ? gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR),
+      renderer: ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
+      exts: (gl.getSupportedExtensions() || []).length,
+      maxTex: gl.getParameter(gl.MAX_TEXTURE_SIZE)
+    };
+  } catch (e) { return null; }
+}
+async function audioPrint(){
+  const AC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!AC) return null;
+  try {
+    const ctx = new AC(1, 5000, 44100);
+    const osc = ctx.createOscillator(); osc.type = 'triangle'; osc.frequency.value = 10000;
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -50; comp.knee.value = 40; comp.ratio.value = 12; comp.attack.value = 0; comp.release.value = 0.25;
+    osc.connect(comp); comp.connect(ctx.destination); osc.start(0);
+    const buf = await withTimeout(ctx.startRendering(), 3000, null);
+    if (!buf) return null;
+    const d = buf.getChannelData(0); let s = 0;
+    for (let i = 4500; i < 5000; i++) s += Math.abs(d[i]);
+    return s.toFixed(10);
+  } catch (e) { return null; }
+}
+const FONTS = ['Arial Black','Calibri','Cambria','Candara','Comic Sans MS','Consolas','Constantia','Corbel','Courier New','Franklin Gothic Medium','Gabriola','Georgia','Impact','Lucida Console','Lucida Sans Unicode','Palatino Linotype','Segoe Print','Segoe Script','Segoe UI Emoji','Sylfaen','Tahoma','Trebuchet MS','Verdana','American Typewriter','Avenir','Avenir Next','Baskerville','Big Caslon','Chalkboard','Copperplate','Didot','Futura','Geneva','Gill Sans','Helvetica Neue','Hoefler Text','Marker Felt','Menlo','Optima','Papyrus','Rockwell','Skia','Zapfino','Ubuntu','DejaVu Sans','Liberation Sans','Noto Sans','Roboto','Open Sans','Source Code Pro','Fira Code','JetBrains Mono','Adobe Garamond Pro','Myriad Pro','Minion Pro'];
+function detectFonts(){
+  const base = ['monospace','sans-serif','serif'];
+  const s = document.createElement('span');
+  s.style.cssText = 'position:absolute;left:-9999px;font-size:72px;visibility:hidden';
+  s.textContent = 'mmmmmmmmmmlli1WQ@';
+  document.body.appendChild(s);
+  const dims = {};
+  for (const b of base){ s.style.fontFamily = b; dims[b] = s.offsetWidth + 'x' + s.offsetHeight; }
+  const found = FONTS.filter(f => base.some(b => { s.style.fontFamily = `"${f}",${b}`; return (s.offsetWidth + 'x' + s.offsetHeight) !== dims[b]; }));
+  s.remove();
+  return found;
+}
+
+async function runFp(){
+  const C = 'fp';
+  const parts = {};
+
+  // Canvas
+  const c1 = canvasPrint(), c2 = canvasPrint();
+  const noisy = c1 !== c2 || solidPixelTest();
+  parts.canvas = hash(c1);
+  set(C, 'fp_canvas', 'Canvas fingerprint', noisy ? 'pass' : 'warn',
+    noisy ? 'The browser adds random noise to drawings, so this fingerprint changes and can’t follow you.' : `Stable drawing fingerprint <code>${parts.canvas}</code>. It is the same every time this browser draws the test image.`,
+    'Sites draw hidden text and shapes; tiny differences in graphics hardware make the result nearly unique.');
+
+  // WebGL
+  const gl = webglInfo();
+  if (gl){
+    parts.webgl = gl.vendor + '|' + gl.renderer + '|' + gl.exts + '|' + gl.maxTex;
+    const generic = /^(WebKit WebGL|Apple GPU|Mozilla|Generic Renderer|Disabled)$/i.test(gl.renderer);
+    set(C, 'fp_webgl', 'Graphics card name', generic ? 'pass' : 'warn',
+      `Reported as <code>${esc(gl.renderer)}</code> (vendor <code>${esc(gl.vendor)}</code>).`,
+      'The exact graphics card and driver narrow down who you are. Privacy browsers report a generic name.');
+  } else set(C, 'fp_webgl', 'Graphics card name', 'pass', 'WebGL is off, so the graphics card cannot be read.', '');
+
+  // Audio
+  const a1 = await audioPrint(), a2 = await audioPrint();
+  if (a1){
+    parts.audio = a1;
+    set(C, 'fp_audio', 'Audio fingerprint', a1 !== a2 ? 'pass' : 'warn',
+      a1 !== a2 ? 'Randomised on every read.' : `Stable value <code>${esc(a1)}</code>.`,
+      'Processing a silent test sound gives slightly different numbers on different machines.');
+  } else set(C, 'fp_audio', 'Audio fingerprint', 'pass', 'Audio processing is unavailable to scripts.', '');
+
+  // Fonts
+  const fonts = detectFonts();
+  parts.fonts = fonts.join(',');
+  set(C, 'fp_fonts', 'Installed fonts visible', fonts.length > 12 ? 'warn' : 'pass',
+    `This page could detect <b>${fonts.length} of ${FONTS.length}</b> test fonts.` + (fonts.length ? ` <small class="k">${esc(fonts.slice(0, 25).join(', '))}${fonts.length > 25 ? '…' : ''}</small>` : ''),
+    'Installed fonts (especially ones from Office or Adobe apps) are a strong identifier. Privacy browsers only reveal a standard set.');
+
+  // Client hints
+  if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues){
+    try {
+      const he = await navigator.userAgentData.getHighEntropyValues(['platformVersion','architecture','model','bitness','fullVersionList']);
+      const exact = [he.platform, he.platformVersion, he.architecture, he.bitness, he.model].filter(Boolean).join(' · ');
+      parts.uach = JSON.stringify(he);
+      set(C, 'fp_uach', 'Detailed device info (Client Hints)', 'warn', `Any script can ask for: <code>${esc(exact || 'basic values only')}</code>.`, 'Chrome and Edge hand out the exact OS version, CPU type and browser build on request.');
+    } catch (e) {}
+  } else set(C, 'fp_uach', 'Detailed device info (Client Hints)', 'pass', 'Not available to scripts.', '');
+
+  // Hardware & environment
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const scr = `${screen.width}×${screen.height} @${devicePixelRatio}x, ${screen.colorDepth}-bit`;
+  parts.env = [navigator.userAgent, navigator.language, (navigator.languages || []).join(','), tz, scr, navigator.hardwareConcurrency, navigator.deviceMemory, navigator.platform, navigator.maxTouchPoints].join('|');
+  set(C, 'fp_env', 'Basic device details', 'info',
+    `Screen <code>${esc(scr)}</code> · CPU cores <code>${navigator.hardwareConcurrency || '?'}</code> · Memory <code>${navigator.deviceMemory ? navigator.deviceMemory + ' GB' : 'hidden'}</code> · Time zone <code>${esc(tz)}</code> · Languages <code>${esc((navigator.languages || [navigator.language]).join(', '))}</code>`,
+    'Each detail alone is common; together they narrow you down. A VPN does not change your time zone or language.');
+
+  // Media devices
+  if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices){
+    try {
+      const devs = await navigator.mediaDevices.enumerateDevices();
+      const cnt = {audioinput:0, audiooutput:0, videoinput:0};
+      devs.forEach(d => { cnt[d.kind] = (cnt[d.kind] || 0) + 1; });
+      const labels = devs.some(d => d.label);
+      parts.media = JSON.stringify(cnt);
+      set(C, 'fp_media', 'Cameras and microphones', labels ? 'fail' : 'info',
+        labels ? 'Device names (like “FaceTime HD Camera”) are visible without asking.' : `Counts only: ${cnt.videoinput} camera(s), ${cnt.audioinput} mic(s), ${cnt.audiooutput} speaker(s). Names are hidden.`, '');
+    } catch (e) {}
+  }
+
+  fingerprintId = hash(Object.keys(parts).sort().map(k => k + '=' + parts[k]).join('\n')).slice(0, 12).replace(/(.{4})/g, '$1 ').trim();
+  $('fpOut').textContent = fingerprintId;
+  $('fpId').classList.remove('hidden');
+}
+
+// =====================================================================
+// Export, compare, wiring
+// =====================================================================
+function report(){
+  return {tool: 'privacy-check', version: VERSION, browser: $('browser').value, mode: $('mode').value,
+    userAgent: navigator.userAgent, date: new Date().toISOString(), fingerprintId,
+    score: $('scoreNum').textContent,
+    results: Object.values(R).filter(r => r.status !== 'wait').map(({cat, id, name, status, detail}) => ({cat, id, name, status, detail: detail.replace(/<[^>]+>/g, '')}))};
+}
+function download(){
+  const r = report();
+  const blob = new Blob([JSON.stringify(r, null, 2)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `privacy-check-${r.browser}-${r.mode.split(' ')[0]}-${r.date.slice(0,10)}.json`.toLowerCase().replace(/\s+/g, '-');
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function renderCompare(){
+  if (!compareRuns.length){ $('compareOut').innerHTML = '<p class="lead">No reports loaded yet.</p>'; return; }
+  const tests = new Map();
+  compareRuns.forEach(run => run.results.forEach(r => { if (!tests.has(r.id)) tests.set(r.id, r); }));
+  const order = Object.keys(CATS);
+  const rows = [...tests.values()].filter(t => t.status !== 'info').sort((a, b) => order.indexOf(a.cat) - order.indexOf(b.cat));
+  const head = '<tr><th>Test</th>' + compareRuns.map(r => `<th>${esc(r.browser)}<br><small class="k">${esc(r.mode)}<br>${esc((r.date || '').slice(0,10))}</small></th>`).join('') + '</tr>';
+  const scoreRow = '<tr><th>Score</th>' + compareRuns.map(r => `<td><b>${esc(r.score)}</b></td>`).join('') + '</tr>';
+  const fpRow = '<tr><th>Fingerprint ID</th>' + compareRuns.map(r => `<td class="mono">${esc(r.fingerprintId || '–')}</td>`).join('') + '</tr>';
+  const body = rows.map(t => '<tr><td>' + esc(CATS[t.cat] + ': ' + t.name) + '</td>' + compareRuns.map(run => {
+    const m = run.results.find(r => r.id === t.id);
+    if (!m) return '<td></td>';
+    return `<td class="c ${m.status}" title="${esc(m.detail)}">${m.status.toUpperCase()}</td>`;
+  }).join('') + '</tr>').join('');
+  $('compareOut').innerHTML = `<table>${head}${scoreRow}${fpRow}${body}</table><p class="why">Hover over a cell to see details. Matching fingerprint IDs across windows mean you can be recognised in both.</p>`;
+}
+function textSummary(){
+  const r = report();
+  const lines = [`Privacy Check: ${r.browser}, ${r.mode}, score ${r.score}`, `Fingerprint ID: ${r.fingerprintId || 'not run'}`];
+  for (const c of Object.keys(CATS)){
+    const rs = r.results.filter(x => x.cat === c && ['pass','warn','fail'].includes(x.status));
+    if (!rs.length) continue;
+    lines.push('', CATS[c]);
+    rs.forEach(x => lines.push(`  ${x.status.toUpperCase().padEnd(4)}  ${x.name}`));
+  }
+  return lines.join('\n');
+}
+
+async function runAll(){
+  $('runAll').disabled = true;
+  for (const [label, fn] of [['cookies', runCookies], ['history', runHistory], ['fingerprinting', runFp], ['trackers', runTracking]]){
+    $('runState').textContent = 'Running ' + label + '…';
+    try { await fn(); } catch (e) { console.error(e); }
+  }
+  $('runState').textContent = 'Done. The “Wipe on exit” test needs a restart; open its tab.';
+  $('runAll').disabled = false;
+}
+
+function init(){
+  $('browser').innerHTML = BROWSERS.map(b => `<option>${b}</option>`).join('');
+  $('browser').value = detectBrowser();
+  $('tabs').innerHTML = TABS.map(([id, n]) => `<button data-tab="${id}">${n}</button>`).join('');
+  $('tabs').addEventListener('click', e => { if (e.target.dataset.tab) showTab(e.target.dataset.tab); });
+  showTab('summary');
+  if (window.top !== window.self) $('framed').classList.remove('hidden');
+  if (!window.isSecureContext) $('insecure').classList.remove('hidden');
+  $('runAll').onclick = runAll;
+  $('plant').onclick = onPlant;
+  $('check').onclick = onCheck;
+  $('runCookies').onclick = runCookies;
+  $('runHistory').onclick = runHistory;
+  $('runTracking').onclick = async () => { $('runTracking').disabled = true; await runTracking(); $('runTracking').disabled = false; };
+  $('runFp').onclick = runFp;
+  document.querySelectorAll('[data-hist]').forEach(b => b.onclick = () => {
+    const bad = b.dataset.hist === 'fail';
+    set('wipe', 'wipe_history', 'Browsing history', bad ? 'fail' : 'pass', bad ? 'You found this page in history after the restart.' : 'You checked: this page was not in history after the restart.', 'Reported by you.');
+  });
+  $('saveRun').onclick = download;
+  $('addCompare').onclick = () => { compareRuns.push(report()); renderCompare(); showTab('compare'); };
+  $('copySum').onclick = async () => { try { await navigator.clipboard.writeText(textSummary()); $('copySum').textContent = 'Copied'; } catch (e) { prompt('Copy this:', textSummary()); } setTimeout(() => $('copySum').textContent = 'Copy text summary', 1500); };
+  $('loadFiles').onchange = async (e) => {
+    for (const f of e.target.files){ try { const j = JSON.parse(await f.text()); if (j.tool === 'privacy-check') compareRuns.push(j); } catch (err) {} }
+    e.target.value = ''; renderCompare();
+  };
+  $('clearCompare').onclick = () => { compareRuns = []; renderCompare(); };
+  renderCompare();
+  // Coming back after a restart: offer the check right away.
+  if (location.search.length > 1 || document.cookie.includes(PFX)) showTab('wipe');
+}
+init();
+</script>
+</body>
+</html>
