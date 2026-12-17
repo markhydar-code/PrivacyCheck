@@ -114,6 +114,16 @@ small.k{color:var(--muted)}
       <button class="primary" id="check">Check for leftovers</button>
       <div id="checkNote" class="note hidden"></div>
       <div id="wipeRows"></div>
+      <div id="favBox">
+        <h3>Extra: favicon supercookie</h3>
+        <p class="lead">Browsers keep site icons in a separate cache that “clear data” often misses. This test briefly sends you to the Privacy Check test server and back. Do it after planting (before the restart), then check after the restart.</p>
+        <div class="bar">
+          <button id="favPlant">Plant favicon marker</button>
+          <label>Marker word <input id="favToken" placeholder="amber-bison-1234" style="padding:6px;border-radius:6px;border:1px solid var(--tan)"></label>
+          <button id="favCheck">Check favicon after restart</button>
+        </div>
+        <div id="favNote" class="note hidden"></div>
+      </div>
       <h3>Step 3: check history by hand</h3>
       <p class="lead">Websites can’t read your history list, so this one is up to you. After the restart, open History (⌘Y on Mac, Ctrl+H on Windows) and search for your marker word. Then type the word into the address bar and see if it suggests this page.</p>
       <div class="bar">
@@ -320,6 +330,12 @@ const FIXES = {
     Chrome: 'Settings → Autofill and passwords → Addresses and more → off; Payment methods → off.',
     DuckDuckGo: 'Settings → Autofill → turn off autofill for addresses and payment methods.',
     _: 'Turn off address and card autofill in the browser’s settings.'
+  },
+  wipe_favicon: {
+    Edge: 'Settings → Privacy, search, and services → “Choose what to clear every time you close the browser” → turn on “Cached images and files”, and use an InPrivate window.',
+    Chrome: 'Use Incognito, and clear “Cached images and files” (Settings → Privacy and security → Delete browsing data). Chrome keeps icons with history, so clearing history helps too.',
+    DuckDuckGo: 'Use the Fire button, which clears icons with everything else.',
+    _: 'Clear cache and history on exit, or use a private window.'
   },
   tx_applepay: {_: 'In Safari-based browsers: Settings → Advanced → turn off “Allow websites to check for Apple Pay”.'},
 };
@@ -996,6 +1012,7 @@ async function runNetwork(){
   }
   await runDnsLeak();
   await runNetFingerprint();
+  await runServerTls();
 }
 
 // =====================================================================
@@ -1261,6 +1278,64 @@ async function runNetFingerprint(){
 }
 
 // =====================================================================
+// Own test server (Cloudflare Worker, source in server/worker.js)
+// =====================================================================
+const SERVER = 'REPLACE_WITH_WORKER_URL';
+const serverReady = () => /^https:\/\//.test(SERVER);
+
+async function runServerTls(){
+  const C = 'network';
+  if (!serverReady()) return;
+  let j = null;
+  try { j = JSON.parse(await getText(SERVER + '/tls', {}, 8000)); } catch (e) {}
+  if (!j || !j.tls){ set(C, 'nw_tlsfp', 'Connection fingerprint (TLS)', 'skip', 'Could not reach the Privacy Check test server.', ''); return; }
+  set(C, 'nw_tlsfp', 'Connection fingerprint (TLS)', 'info',
+    `Fingerprint <code>${esc(j.fingerprint)}</code> · <code>${esc(j.tls.version || '?')}</code> · ${esc(j.tls.http || '?')} · hello ${esc(j.tls.helloLength || '?')} bytes. ` +
+    'Every connection your browser makes carries this, even with no cookies or scripts. It is the same for everyone on the same browser version, so it doesn’t single you out, but it gives away a browser that pretends to be another one. Compare it across browsers in the Compare tab.',
+    'Anti-bot and tracking firms read this from the first packet of every connection (the idea behind JA3/JA4).');
+}
+
+// Favicon supercookie: the browser caches a site's icon in a separate store that
+// “clear cookies” and even private windows have often forgotten to wipe.
+function favPageUrl(token, back){ return SERVER + '/fav/page/' + encodeURIComponent(token) + '?back=' + encodeURIComponent(back); }
+function plantFavicon(){
+  let token = null;
+  try { token = JSON.parse(localStorage.getItem(PFX + '_planted') || 'null').token; } catch (e) {}
+  if (!token){ alertNote('Plant the markers in Step 1 first.'); return; }
+  location.href = favPageUrl(token, location.origin + location.pathname + '?bc_fav=planted&t=' + token);
+}
+function checkFavicon(){
+  const token = ($('favToken').value || '').trim().toLowerCase();
+  if (!/^[a-z]+-[a-z]+-\d{4}$/.test(token)){ alertNote('Type your marker word exactly, for example amber-bison-1234.'); return; }
+  const since = Date.now();
+  location.href = favPageUrl(token, location.origin + location.pathname + '?bc_favcheck=' + token + '&since=' + since);
+}
+function alertNote(t){ const n = $('favNote'); n.textContent = t; n.classList.remove('hidden'); }
+async function favReturn(){
+  const q = new URLSearchParams(location.search);
+  if (!serverReady() || !(q.has('bc_fav') || q.has('bc_favcheck'))) return false;
+  const token = q.get('t') || q.get('bc_favcheck');
+  let reqs = [];
+  await sleep(800);
+  try { reqs = JSON.parse(await getText(SERVER + '/fav/result/' + encodeURIComponent(token), {}, 8000)).requests || []; } catch (e) {}
+  if (q.has('bc_fav')){
+    $('favToken').value = token;
+    alertNote(reqs.length ? `Favicon marker planted for ${token}. Now restart the browser (Step 2), then run the favicon check.` : 'The browser didn’t load the test icon, so this browser can’t be tested for favicon supercookies.');
+  } else {
+    const since = +q.get('since') || 0;
+    const fresh = reqs.filter(t => t >= since - 2000);
+    const why = 'Researchers showed in 2021 that every major browser kept a site’s icon after clearing cookies, and some even in private mode, so a site could rebuild your ID from which icons you already had.';
+    if (!reqs.length) set('wipe', 'wipe_favicon', 'Favicon cache (supercookie)', 'skip', 'No favicon marker was ever planted for that word, or the browser never loads icons.', why);
+    else set('wipe', 'wipe_favicon', 'Favicon cache (supercookie)', fresh.length ? 'pass' : 'fail',
+      fresh.length ? 'Wiped. The browser had to download the icon again.' : 'Survived. The browser still had the icon from before the restart and didn’t ask for it, which is exactly how a favicon supercookie recognises you.', why);
+    $('favToken').value = token;
+  }
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  showTab('wipe');
+  return true;
+}
+
+// =====================================================================
 // Export, compare, wiring
 // =====================================================================
 function report(){
@@ -1356,6 +1431,10 @@ function init(){
   $('clearCompare').onclick = () => { compareRuns = []; renderCompare(); };
   renderCompare();
   // Coming back after a restart: offer the check right away.
+  if (!serverReady()) $('favBox').classList.add('hidden');
+  $('favPlant').onclick = plantFavicon;
+  $('favCheck').onclick = checkFavicon;
+  favReturn();
   if (checkLinkClean()) showTab('tracking');
   else if (location.search.length > 1 || document.cookie.includes(PFX)) showTab('wipe');
 }

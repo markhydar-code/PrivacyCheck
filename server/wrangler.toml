@@ -1,0 +1,9 @@
+name = "privacycheck"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Created by deploy.sh (wrangler kv namespace create FAV); id filled in there.
+[[kv_namespaces]]
+binding = "FAV"
+id = "REPLACE_WITH_KV_ID"
