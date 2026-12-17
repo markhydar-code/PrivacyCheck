@@ -22,7 +22,7 @@ browsers switch off several storage features for files opened straight from disk
 | History | Visited-link sniffing, referrer leak, opener link, tab history length, session restore. |
 | Trackers & leaks | Whether 14 tracker/ad hosts (Google, Meta, Microsoft, TikTok, ExoClick, TrafficJunky and more) are blocked, WebRTC IP leak, GPC/DNT signals, pre-granted permissions, battery API, link tracking-tag stripping, Chrome/Edge built-in ad tracking (Topics, Protected Audience, Attribution Reporting), timer precision. |
 | Fingerprinting | Canvas, WebGL graphics card, audio, fonts, Client Hints, device details, cameras/mics, WebGPU, speech voices, keyboard layout, codecs, and CreepJS-style detection of contradictory (spoofed) values. Detects noise-injection protection and shows a fingerprint ID to compare between windows. |
-| Network & VPN | Public IP, IPv6 leak, WebRTC IP vs normal IP, time zone vs IP country (VPN giveaway), TLS version, and whether the site name is hidden from your ISP (Encrypted Client Hello). Also a DNS leak test (bash.ws), the browser's TLS fingerprint (JA4, tls.peet.ws) and the headers it sends every site (httpbin.org). Uses these public test servers only when you press the button. |
+| Network & VPN | Public IP, IPv6 leak, WebRTC IP vs normal IP, time zone vs IP country (VPN giveaway), TLS version, and whether the site name is hidden from your ISP (Encrypted Client Hello). Also a DNS leak test (bash.ws) and the headers it sends every site (httpbin.org). Uses these public test servers only when you press the button. |
 | Forms & payments | Hidden-field autofill phishing test (values wiped instantly, never sent), Apple Pay exposure, Payment Request, passkeys. |
 | Compare | Download a report in each browser/window and load them together for a side-by-side table. |
 
@@ -31,6 +31,6 @@ browsers switch off several storage features for files opened straight from disk
 - The page loads nothing from other sites. The only outside requests are the tracker
   probes (no tracker code is ever run) and one WebRTC STUN request to Google, and both
   happen only when you press a test button.
-- Not covered yet: HSTS and favicon supercookies, which need a test server of our own.
+- Not covered yet: HSTS and favicon supercookies and the TLS (JA4) fingerprint. Public servers don't allow web pages to read these, so they need a test server of our own.
 - Results inside a frame (for example a preview on another site) are not accurate;
   the page warns when that happens.

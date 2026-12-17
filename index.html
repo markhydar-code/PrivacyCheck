@@ -166,7 +166,7 @@ small.k{color:var(--muted)}
     <div class="card">
       <h2>Network and VPN</h2>
       <p class="lead">What your connection gives away: your IP address, IPv6 and WebRTC leaks around a VPN, a time zone that doesn’t match your location, and whether your ISP can see the names of the sites you visit. Turn your VPN on and run it again to compare.</p>
-      <p class="why">This test uses public test servers: ipify (your IP address), Cloudflare (encryption), bash.ws (DNS leak), tls.peet.ws and httpbin.org (what your browser sends). They only see the test requests themselves.</p>
+      <p class="why">This test uses public test servers: ipify (your IP address), Cloudflare (encryption), bash.ws (DNS leak) and httpbin.org (what your browser sends). They only see the test requests themselves.</p>
       <button id="runNetwork">Run network tests</button>
       <div id="networkRows"></div>
     </div>
@@ -1145,19 +1145,6 @@ async function checkEtag(){
 
 async function runNetFingerprint(){
   const C = 'network';
-  let peet = null;
-  try { peet = JSON.parse(await getText('https://tls.peet.ws/api/all', {}, 8000)); } catch (e) {}
-  if (!peet || !peet.tls){
-    try { const bl = JSON.parse(await getText('https://tls.browserleaks.com/json', {}, 8000)); if (bl && bl.ja4) peet = {tls: {ja4: bl.ja4}, http2: {akamai_fingerprint_hash: bl.akamai_hash || ''}}; } catch (e) {}
-  }
-  if (peet && peet.tls){
-    const ja4 = peet.tls.ja4 || '?';
-    const h2 = peet.http2 && (peet.http2.akamai_fingerprint_hash || peet.http2.akamai_fingerprint) || '';
-    set(C, 'nw_ja4', 'Connection fingerprint (JA4)', 'info',
-      `TLS fingerprint <code>${esc(ja4)}</code>${h2 ? ` · HTTP/2 fingerprint <code>${esc(String(h2).slice(0, 40))}</code>` : ''}. This identifies your browser brand and version on every connection, even with no cookies or scripts. It is the same for everyone on the same browser version, so it doesn’t single you out, but it exposes a browser that pretends to be a different one.`,
-      'Anti-bot and tracking firms read this from the first packet of every connection.');
-  } else set(C, 'nw_ja4', 'Connection fingerprint (JA4)', 'skip', 'Could not reach a fingerprint server (tls.peet.ws or BrowserLeaks).', '');
-
   let hb = null;
   try { hb = JSON.parse(await getText('https://httpbin.org/headers', {}, 8000)); } catch (e) {}
   const H = (hb && hb.headers) || null;
