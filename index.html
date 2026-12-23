@@ -307,8 +307,8 @@ function detectBrowser(){
 // How to fix: tips per problem, for the browser picked at the top
 // =====================================================================
 const FP_TIP = {
-  Edge: 'Edge has no setting that hides this. Tracking prevention “Strict” blocks known fingerprinting scripts, but the value itself stays readable. For real protection use DuckDuckGo, Brave or Mullvad Browser (or BarkBrowse).',
-  Chrome: 'Chrome has no setting that hides this. For real protection use DuckDuckGo, Brave or Mullvad Browser (or BarkBrowse).',
+  Edge: 'Edge has no setting that hides this. Tracking prevention “Strict” blocks known fingerprinting scripts, but the value itself stays readable. For real protection use DuckDuckGo, Brave or Mullvad Browser (or BarkBrowser).',
+  Chrome: 'Chrome has no setting that hides this. For real protection use DuckDuckGo, Brave or Mullvad Browser (or BarkBrowser).',
   _: 'No setting changes this in most browsers. Brave, Mullvad Browser and Tor Browser hide or randomise it.'
 };
 const SECURE_DNS = {
@@ -388,15 +388,15 @@ const FIXES = {
     Edge: 'Settings → Cookies and site permissions → Location → turn on “Ask before accessing”, and remove sites under “Allow”. Or block all location: System Settings → Privacy & Security → Location Services → turn off Microsoft Edge.',
     Chrome: 'Settings → Privacy and security → Site settings → Location → “Don’t allow sites to see your location”. Or System Settings → Privacy & Security → Location Services → turn off Google Chrome.',
     DuckDuckGo: 'System Settings → Privacy & Security → Location Services → turn off DuckDuckGo.',
-    BarkBrowse: 'Settings → Privacy → Location: choose “Refuse”, or “Match VPN server” so the answer agrees with your IP.',
+    BarkBrowse: 'Settings → Location: choose “Refuse”, or “Match VPN server” so the answer agrees with your IP (BarkBrowser 0.1.27 or later).',
     _: 'Refuse location requests in the browser’s site permissions, or turn off Location Services for the browser in your system settings.'
   },
   loc_tz: {
-    BarkBrowse: 'Settings → Privacy → Location: let the time zone follow the location you picked.',
+    BarkBrowse: 'Settings → Location: let the time zone follow the location you picked (BarkBrowser 0.1.27 or later).',
     _: 'Use the same place for your location and your computer’s time zone, or refuse location requests.'
   },
   loc_iptz: {
-    BarkBrowse: 'Turn on “Match VPN server” in Settings → Privacy → Location so the time zone follows the VPN server.',
+    BarkBrowse: 'Turn on “Match VPN server” in Settings → Location so the time zone follows the VPN server (BarkBrowser 0.1.27 or later).',
     _: 'Pick a VPN server in your own time zone, or use a browser that reports UTC (Tor Browser, Mullvad Browser).'
   },
   nw_geo: {_: 'Pick a VPN server in your own region, or accept it: sites can tell you’re using a VPN, but not who you are.'},
@@ -1945,7 +1945,7 @@ async function runAll(){
 
 function init(){
   if (/iPhone|iPad|Android|Mobile/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent))) document.body.classList.add('mobile');
-  $('browser').innerHTML = BROWSERS.map(b => `<option>${b}</option>`).join('');
+  $('browser').innerHTML = BROWSERS.map(b => `<option value="${b}">${b === 'BarkBrowse' ? 'BarkBrowser' : b}</option>`).join('');
   $('browser').value = detectBrowser();
   $('tabs').innerHTML = TABS.map(([id, n]) => `<button data-tab="${id}">${n}</button>`).join('');
   $('tabs').addEventListener('click', e => { if (e.target.dataset.tab) showTab(e.target.dataset.tab); });
