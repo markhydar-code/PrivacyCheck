@@ -213,6 +213,10 @@ small.k{color:var(--muted)}
       <p class="why">This test uses public test servers: ipify (your IP address), Cloudflare (encryption), bash.ws (DNS leak) and httpbin.org (what your browser sends). They only see the test requests themselves.</p>
       <button id="runNetwork">Run network tests</button>
       <div id="networkRows"></div>
+      <h3>Location</h3>
+      <p class="why">Sites can ask the browser where you are, and they can also guess from your IP address and time zone. If the three don’t agree, a site can tell you’re using a VPN or a fake location. This asks the browser for your location, the way a site would. Saying no (or the browser refusing) is the best result. Your coordinates stay on this page: they are never sent or saved. The IP location comes from the Privacy Check test server, which sees only the connection itself.</p>
+      <button id="runLoc">Run location test (asks for your location)</button>
+      <div id="locRows"></div>
     </div>
   </section>
 
@@ -380,6 +384,21 @@ const FIXES = {
   nw_dns: SECURE_DNS, nw_ech: SECURE_DNS,
   nw_ipv6: {_: 'Turn on IPv6 leak protection in your VPN app (NordVPN does this automatically when connected), or set IPv6 to “Link-local only” in System Settings → Network → your connection → Details → TCP/IP.'},
   nw_rtcmatch: {Edge: FIXES_WEBRTC('Edge'), Chrome: FIXES_WEBRTC('Chrome'), _: 'Limit WebRTC to your VPN or proxy (see the WebRTC item under Trackers & leaks).'},
+  loc_request: {
+    Edge: 'Settings → Cookies and site permissions → Location → turn on “Ask before accessing”, and remove sites under “Allow”. Or block all location: System Settings → Privacy & Security → Location Services → turn off Microsoft Edge.',
+    Chrome: 'Settings → Privacy and security → Site settings → Location → “Don’t allow sites to see your location”. Or System Settings → Privacy & Security → Location Services → turn off Google Chrome.',
+    DuckDuckGo: 'System Settings → Privacy & Security → Location Services → turn off DuckDuckGo.',
+    BarkBrowse: 'Settings → Privacy → Location: choose “Refuse”, or “Match VPN server” so the answer agrees with your IP.',
+    _: 'Refuse location requests in the browser’s site permissions, or turn off Location Services for the browser in your system settings.'
+  },
+  loc_tz: {
+    BarkBrowse: 'Settings → Privacy → Location: let the time zone follow the location you picked.',
+    _: 'Use the same place for your location and your computer’s time zone, or refuse location requests.'
+  },
+  loc_iptz: {
+    BarkBrowse: 'Turn on “Match VPN server” in Settings → Privacy → Location so the time zone follows the VPN server.',
+    _: 'Pick a VPN server in your own time zone, or use a browser that reports UTC (Tor Browser, Mullvad Browser).'
+  },
   nw_geo: {_: 'Pick a VPN server in your own region, or accept it: sites can tell you’re using a VPN, but not who you are.'},
   nw_headers: {_: 'Use one language in the browser’s language settings.'},
   nw_tls: {_: 'Update the browser.'},
@@ -437,8 +456,9 @@ function rowHtml(r){
 }
 const CAT_TARGET = {wipe:'wipeRows', cookies:'cookieRows', history:'historyRows', tracking:'trackingRows', fp:'fpRows', network:'networkRows', tx:'txRows'};
 function renderCat(cat){
-  const rows = Object.values(R).filter(r => r.cat === cat && r.id !== 'wipe_history' && !r.id.startsWith('xs_') && r.id !== 'fp_unique');
+  const rows = Object.values(R).filter(r => r.cat === cat && r.id !== 'wipe_history' && !r.id.startsWith('xs_') && !r.id.startsWith('loc_') && r.id !== 'fp_unique');
   $(CAT_TARGET[cat]).innerHTML = rows.map(rowHtml).join('');
+  if (cat === 'network') $('locRows').innerHTML = Object.values(R).filter(r => r.id.startsWith('loc_')).map(rowHtml).join('');
   if (cat === 'tracking') $('xsRows').innerHTML = Object.values(R).filter(r => r.id.startsWith('xs_')).map(rowHtml).join('');
   if (cat === 'fp' && R.fp_unique) $('uqOut').innerHTML = rowHtml(R.fp_unique) + (window.uqTable || '');
   if (cat === 'wipe' && R.wipe_history) $('histRow').innerHTML = rowHtml(R.wipe_history);
@@ -1095,6 +1115,103 @@ async function runNetwork(){
   await runDnsLeak();
   await runNetFingerprint();
   await runServerTls();
+  await runIpLocation();
+}
+
+// =====================================================================
+// Location: browser answer vs IP location vs time zone
+// =====================================================================
+// Current UTC offset of a time zone, in minutes (e.g. America/New_York in winter = -300).
+function tzOffsetMin(tz){
+  try {
+    const p = new Intl.DateTimeFormat('en-US', {timeZone: tz, timeZoneName: 'shortOffset'}).formatToParts(new Date()).find(x => x.type === 'timeZoneName').value;
+    const m = p.match(/GMT([+-])(\d{1,2})(?::(\d{2}))?/);
+    return m ? (m[1] === '-' ? -1 : 1) * (+m[2] * 60 + (+m[3] || 0)) : 0;
+  } catch (e) { return null; }
+}
+function kmBetween(a, b){
+  const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
+  return Math.round(12742 * Math.asin(Math.sqrt(h)));
+}
+const fmtOff = (m) => 'UTC' + (m >= 0 ? '+' : '−') + Math.floor(Math.abs(m) / 60) + (Math.abs(m) % 60 ? ':' + String(Math.abs(m) % 60).padStart(2, '0') : '');
+let ipGeoCache = null;
+async function ipGeo(){
+  if (ipGeoCache) return ipGeoCache;
+  await serverPick;
+  try { const j = JSON.parse(await getText(SERVER + '/geo', {}, 8000)); if (j && j.country) ipGeoCache = j; } catch (e) {}
+  return ipGeoCache;
+}
+function placeName(g){ return [g.city, g.region, g.country].filter(Boolean).join(', '); }
+// IP location and time zone (runs with the network tests; asks nothing)
+async function runIpLocation(){
+  const g = await ipGeo();
+  const why = 'Every site can look up roughly where your IP address is. With a VPN on, it should be the VPN server’s city.';
+  if (!g){ set('network', 'loc_ip', 'Location from your IP address', 'skip', 'The Privacy Check test server didn’t answer.', why); return null; }
+  set('network', 'loc_ip', 'Location from your IP address', 'info',
+    `Your IP address places you near <b>${esc(placeName(g))}</b>` + (g.timezone ? ` (time zone <code>${esc(g.timezone)}</code>)` : '') + (g.asOrganization ? `, network <b>${esc(g.asOrganization)}</b>` : '') + '.', why);
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  const isUtc = /^(UTC|Etc\/|GMT$)/.test(tz);
+  if (g.timezone){
+    const mine = -new Date().getTimezoneOffset(), theirs = tzOffsetMin(g.timezone);
+    const whyT = 'Streaming, banking and fraud-check sites compare your clock with your IP address to spot VPNs.';
+    if (isUtc) set('network', 'loc_iptz', 'Time zone matches IP location', 'pass', `The browser reports <code>${esc(tz)}</code>, which hides your real time zone. UTC itself is a small hint that you’re hiding it.`, whyT);
+    else if (theirs === null) set('network', 'loc_iptz', 'Time zone matches IP location', 'skip', 'Couldn’t work out the IP’s time zone.', whyT);
+    else {
+      const diff = Math.abs(mine - theirs);
+      set('network', 'loc_iptz', 'Time zone matches IP location', diff === 0 ? 'pass' : 'warn',
+        diff === 0 ? `Your clock (<code>${esc(tz)}</code>, ${fmtOff(mine)}) matches the IP’s time zone (<code>${esc(g.timezone)}</code>).`
+          : `Your clock is <code>${esc(tz)}</code> (${fmtOff(mine)}) but your IP is in <code>${esc(g.timezone)}</code> (${fmtOff(theirs)}), ${Math.round(diff / 6) / 10} hour${diff === 60 ? '' : 's'} apart. Sites can tell you’re using a VPN or proxy.`, whyT);
+    }
+  }
+  // This replaces the rougher continent-level check from the network tests.
+  if (R.loc_iptz && R.nw_geo){ delete R.nw_geo; renderCat('network'); renderSummary(); }
+  return g;
+}
+// The browser's own answer (only on the button: it may show a prompt)
+function askPosition(){
+  return new Promise(res => {
+    if (!navigator.geolocation) return res({code: 'none'});
+    let done = false; const fin = v => { if (!done){ done = true; res(v); } };
+    try { navigator.geolocation.getCurrentPosition(p => fin({pos: p}), e => fin({code: e.code}), {enableHighAccuracy: false, timeout: 20000, maximumAge: 0}); }
+    catch (e) { fin({code: 'err'}); }
+    setTimeout(() => fin({code: 3}), 25000);
+  });
+}
+async function runLocation(){
+  const C = 'network';
+  $('runLoc').disabled = true;
+  try {
+    set(C, 'loc_request', 'Location request', 'wait', 'Asking the browser where you are… If a prompt appears, answer it the way you normally would.', '');
+    const [g, a] = await Promise.all([runIpLocation(), askPosition()]);
+    const why = 'Your exact location is the most sensitive thing a site can ask for. Refusing is safest. If you do share it, it should match your IP address, or it gives your VPN away.';
+    if (!a.pos){
+      const what = a.code === 1 ? 'Refused. The site learned nothing about where you are.' : a.code === 'none' ? 'This browser has no location feature, so sites can’t ask.' : a.code === 3 ? 'No answer in time. The site learned nothing.' : 'The browser couldn’t give a location, so the site learned nothing.';
+      set(C, 'loc_request', 'Location request', 'pass', what, why);
+      delete R.loc_tz; renderCat(C);
+      return;
+    }
+    const c = a.pos.coords;
+    const me = {lat: c.latitude, lon: c.longitude};
+    const acc = c.accuracy >= 1000 ? Math.round(c.accuracy / 1000) + ' km' : Math.round(c.accuracy) + ' m';
+    const shown = `${me.lat.toFixed(1)}, ${me.lon.toFixed(1)}`;
+    if (g && g.latitude !== null && g.longitude !== null){
+      const km = kmBetween(me, {lat: g.latitude, lon: g.longitude});
+      const near = km <= 300 + c.accuracy / 1000;
+      set(C, 'loc_request', 'Location request', near ? 'info' : 'fail',
+        `The browser gave a location (around <code>${shown}</code>, accurate to ${acc}), about <b>${km.toLocaleString()} km</b> from where your IP address is (${esc(placeName(g))}). ` +
+        (near ? 'They agree, so this doesn’t give a VPN away. But the site now knows this location, so only allow it for sites that need it.'
+              : 'They don’t agree, so a site can tell that either your location is fake or you’re using a VPN.'), why);
+    } else {
+      set(C, 'loc_request', 'Location request', 'warn', `The browser gave a location (around <code>${shown}</code>, accurate to ${acc}). The IP location couldn’t be checked, so this test can’t tell whether they agree.`, why);
+    }
+    // Location vs the clock: one hour of time zone is about 15° of longitude.
+    const mine = -new Date().getTimezoneOffset() / 60, expect = me.lon / 15;
+    const off = Math.abs(mine - expect);
+    set(C, 'loc_tz', 'Location matches time zone', off <= 2.5 ? 'pass' : 'warn',
+      off <= 2.5 ? `Your clock (${fmtOff(mine * 60)}) fits the location the browser gave.` : `Your clock is ${fmtOff(mine * 60)}, but the location the browser gave is in about ${fmtOff(Math.round(expect) * 60)}. A site can tell the location or the clock was changed.`,
+      'A faked location with the real time zone (or the other way round) is an easy giveaway.');
+  } finally { $('runLoc').disabled = false; }
 }
 
 // =====================================================================
@@ -1867,6 +1984,7 @@ function init(){
   $('favPlant').onclick = plantFavicon;
   $('favCheck').onclick = checkFavicon;
   $('runXs').onclick = runCrossSite;
+  $('runLoc').onclick = runLocation;
   $('runUq').onclick = runUnique;
   $('hstsPlant').onclick = plantHsts;
   $('hstsCheck').onclick = checkHsts;

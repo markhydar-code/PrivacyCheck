@@ -4,6 +4,7 @@
 //   /fav/page/<token>     top-level page with a per-token favicon (write or read)
 //   /fav/i/<token>.ico    the favicon itself; every request for it is logged
 //   /fav/result/<token>   when that favicon was requested
+//   /geo                  rough location of the visitor's IP (from Cloudflare), not stored
 //   /xs/frame             third-party frame for the cross-site tracking test
 //   /fp/submit            opt-in, anonymous fingerprint counts (D1)
 // On yieldloop.net (test-only domain):
@@ -222,6 +223,12 @@ export default {
       return new Response('Privacy Check test address.', { status: 404, headers: { 'Content-Type': 'text/plain' } });
     }
 
+    if (p === '/geo') {
+      const cf = req.cf || {};
+      const num = (v) => (v === undefined || v === null || v === '' ? null : Math.round(parseFloat(v) * 100) / 100);
+      return json(req, { country: cf.country || null, region: cf.region || null, city: cf.city || null,
+        latitude: num(cf.latitude), longitude: num(cf.longitude), timezone: cf.timezone || null, asOrganization: cf.asOrganization || null });
+    }
     if (p === '/xs/frame') return xsFrame(url);
     if (p === '/fp/submit' && req.method === 'POST') return fpSubmit(req, env);
 
