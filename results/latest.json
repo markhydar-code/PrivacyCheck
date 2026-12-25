@@ -1,5 +1,5 @@
 {
- "date": "2026-12-24T14:53:37.591Z",
+ "date": "2026-12-25T14:49:50.460Z",
  "site": "https://markhydar-code.github.io/PrivacyCheck/",
  "runs": [
   {
@@ -8,7 +8,7 @@
    "browser": "Chrome",
    "mode": "Normal window",
    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
-   "date": "2026-12-24T14:52:16.728Z",
+   "date": "2026-12-25T14:48:28.588Z",
    "fingerprintId": "3de2 b644 8e3a",
    "score": "67",
    "results": [
@@ -17,7 +17,7 @@
      "id": "wipe_cookie_persist",
      "name": "Saved cookie (1-year expiry)",
      "status": "fail",
-     "detail": "Survived. Found marker pine-pine-2637."
+     "detail": "Survived. Found marker bison-raven-1069."
     },
     {
      "cat": "wipe",
@@ -31,7 +31,7 @@
      "id": "wipe_localStorage",
      "name": "Local storage",
      "status": "fail",
-     "detail": "Survived. Found marker pine-pine-2637."
+     "detail": "Survived. Found marker bison-raven-1069."
     },
     {
      "cat": "wipe",
@@ -45,28 +45,28 @@
      "id": "wipe_indexedDB",
      "name": "IndexedDB database",
      "status": "fail",
-     "detail": "Survived. Found marker pine-pine-2637."
+     "detail": "Survived. Found marker bison-raven-1069."
     },
     {
      "cat": "wipe",
      "id": "wipe_cacheStorage",
      "name": "Cache Storage",
      "status": "fail",
-     "detail": "Survived. Found marker pine-pine-2637."
+     "detail": "Survived. Found marker bison-raven-1069."
     },
     {
      "cat": "wipe",
      "id": "wipe_opfs",
      "name": "Private file system",
      "status": "fail",
-     "detail": "Survived. Found marker pine-pine-2637."
+     "detail": "Survived. Found marker bison-raven-1069."
     },
     {
      "cat": "wipe",
      "id": "wipe_serviceWorker",
      "name": "Service worker",
      "status": "fail",
-     "detail": "Survived. Found marker pine-pine-2637."
+     "detail": "Survived. Found marker bison-raven-1069."
     },
     {
      "cat": "wipe",
@@ -80,7 +80,7 @@
      "id": "wipe_etag",
      "name": "Third-party cache (ETag supercookie)",
      "status": "fail",
-     "detail": "Survived. Found marker pine-pine-2637."
+     "detail": "Survived. Found marker bison-raven-1069."
     },
     {
      "cat": "wipe",
@@ -297,7 +297,7 @@
      "id": "tr_webrtc",
      "name": "WebRTC IP address leak",
      "status": "info",
-     "detail": "Local address hidden behind a random .local name (good).Your public IP as seen by WebRTC: 172.178.107.5. If you use a VPN, this should be the VPN’s address. If it is your home address, the VPN is leaking."
+     "detail": "Local address hidden behind a random .local name (good).Your public IP as seen by WebRTC: 172.210.255.2. If you use a VPN, this should be the VPN’s address. If it is your home address, the VPN is leaking."
     },
     {
      "cat": "tracking",
@@ -374,7 +374,7 @@
      "id": "nw_ip",
      "name": "Your public IP address",
      "status": "info",
-     "detail": "Websites see 172.178.107.5 in country US. With a VPN on, this should be the VPN server, not your home connection."
+     "detail": "Websites see 172.210.255.2 in country US. With a VPN on, this should be the VPN server, not your home connection."
     },
     {
      "cat": "network",
@@ -409,7 +409,7 @@
      "id": "nw_dns",
      "name": "DNS leak (who sees the sites you look up)",
      "status": "pass",
-     "detail": "Your lookups go through the same network as your connection (normally your VPN), so your internet provider can’t see them.Your connection: 172.178.107.5 · AS8075 Microsoft Corporation · USADNS servers that did your lookups: 20.42.70.141 · AS8075 Microsoft Corporation · USA20.42.71.148 · AS8075 Microsoft Corporation · USA20.42.71.151 · AS8075 Microsoft Corporation · USA20.42.71.37 · AS8075 Microsoft Corporation · USA20.42.75.206 · AS8075 Microsoft Corporation · USA20.42.76.224 · AS8075 Microsoft Corporation · USA20.42.77.118 · AS8075 Microsoft Corporation · USA20.42.77.212 · AS8075 Microsoft Corporation · USA20.42.77.251 · AS8075 Microsoft Corporation · USA4.156.0.132 · AS8075 Microsoft Corporation · USA4.156.0.154 · AS8075 Microsoft Corporation · USA4.156.0.214 · AS8075 Microsoft Corporation · USA40.78.224.96 · AS8075 Microsoft Corporation · USA52.168.119.141 · AS8075 Microsoft Corporation · USA52.168.119.147 · AS8075 Microsoft Corporation · USA"
+     "detail": "Your lookups go through the same network as your connection (normally your VPN), so your internet provider can’t see them.Your connection: 172.210.255.2 · AS8075 Microsoft Corporation · USADNS servers that did your lookups: 20.36.146.173 · AS8075 Microsoft Corporation · USA20.36.146.22 · AS8075 Microsoft Corporation · USA20.65.1.133 · AS8075 Microsoft Corporation · USA20.65.1.198 · AS8075 Microsoft Corporation · USA20.65.2.37 · AS8075 Microsoft Corporation · USA40.70.144.123 · AS8075 Microsoft Corporation · USA52.167.104.113 · AS8075 Microsoft Corporation · USA52.167.104.151 · AS8075 Microsoft Corporation · USA52.167.146.1 · AS8075 Microsoft Corporation · USA52.167.147.135 · AS8075 Microsoft Corporation · USA52.167.147.159 · AS8075 Microsoft Corporation · USA52.167.147.209 · AS8075 Microsoft Corporation · USA52.167.147.240 · AS8075 Microsoft Corporation · USA52.167.147.58 · AS8075 Microsoft Corporation · USA57.167.185.8 · AS8075 Microsoft Corporation · USA"
     },
     {
      "cat": "network",
@@ -430,7 +430,7 @@
      "id": "loc_ip",
      "name": "Location from your IP address",
      "status": "info",
-     "detail": "Your IP address places you near Dulles Town Center, Virginia, US (time zone America/New_York), network Microsoft Limited."
+     "detail": "Your IP address places you near Boydton, Virginia, US (time zone America/New_York), network Microsoft Limited."
     },
     {
      "cat": "network",
@@ -503,7 +503,7 @@
    "browser": "Edge",
    "mode": "Normal window",
    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
-   "date": "2026-12-24T14:52:41.281Z",
+   "date": "2026-12-25T14:48:54.845Z",
    "fingerprintId": "b594 2a92 fd3b",
    "score": "67",
    "results": [
@@ -512,7 +512,7 @@
      "id": "wipe_cookie_persist",
      "name": "Saved cookie (1-year expiry)",
      "status": "fail",
-     "detail": "Survived. Found marker grove-iris-1499."
+     "detail": "Survived. Found marker juniper-iris-9323."
     },
     {
      "cat": "wipe",
@@ -526,7 +526,7 @@
      "id": "wipe_localStorage",
      "name": "Local storage",
      "status": "fail",
-     "detail": "Survived. Found marker grove-iris-1499."
+     "detail": "Survived. Found marker juniper-iris-9323."
     },
     {
      "cat": "wipe",
@@ -540,28 +540,28 @@
      "id": "wipe_indexedDB",
      "name": "IndexedDB database",
      "status": "fail",
-     "detail": "Survived. Found marker grove-iris-1499."
+     "detail": "Survived. Found marker juniper-iris-9323."
     },
     {
      "cat": "wipe",
      "id": "wipe_cacheStorage",
      "name": "Cache Storage",
      "status": "fail",
-     "detail": "Survived. Found marker grove-iris-1499."
+     "detail": "Survived. Found marker juniper-iris-9323."
     },
     {
      "cat": "wipe",
      "id": "wipe_opfs",
      "name": "Private file system",
      "status": "fail",
-     "detail": "Survived. Found marker grove-iris-1499."
+     "detail": "Survived. Found marker juniper-iris-9323."
     },
     {
      "cat": "wipe",
      "id": "wipe_serviceWorker",
      "name": "Service worker",
      "status": "fail",
-     "detail": "Survived. Found marker grove-iris-1499."
+     "detail": "Survived. Found marker juniper-iris-9323."
     },
     {
      "cat": "wipe",
@@ -575,7 +575,7 @@
      "id": "wipe_etag",
      "name": "Third-party cache (ETag supercookie)",
      "status": "fail",
-     "detail": "Survived. Found marker grove-iris-1499."
+     "detail": "Survived. Found marker juniper-iris-9323."
     },
     {
      "cat": "wipe",
@@ -792,7 +792,7 @@
      "id": "tr_webrtc",
      "name": "WebRTC IP address leak",
      "status": "info",
-     "detail": "Local address hidden behind a random .local name (good).Your public IP as seen by WebRTC: 172.178.107.5. If you use a VPN, this should be the VPN’s address. If it is your home address, the VPN is leaking."
+     "detail": "Local address hidden behind a random .local name (good).Your public IP as seen by WebRTC: 172.210.255.2. If you use a VPN, this should be the VPN’s address. If it is your home address, the VPN is leaking."
     },
     {
      "cat": "tracking",
@@ -869,7 +869,7 @@
      "id": "nw_ip",
      "name": "Your public IP address",
      "status": "info",
-     "detail": "Websites see 172.178.107.5 in country US. With a VPN on, this should be the VPN server, not your home connection."
+     "detail": "Websites see 172.210.255.2 in country US. With a VPN on, this should be the VPN server, not your home connection."
     },
     {
      "cat": "network",
@@ -904,7 +904,7 @@
      "id": "nw_dns",
      "name": "DNS leak (who sees the sites you look up)",
      "status": "pass",
-     "detail": "Your lookups go through the same network as your connection (normally your VPN), so your internet provider can’t see them.Your connection: 172.178.107.5 · AS8075 Microsoft Corporation · USADNS servers that did your lookups: 20.42.70.141 · AS8075 Microsoft Corporation · USA20.42.71.148 · AS8075 Microsoft Corporation · USA20.42.71.9 · AS8075 Microsoft Corporation · USA20.42.76.198 · AS8075 Microsoft Corporation · USA20.42.76.224 · AS8075 Microsoft Corporation · USA20.42.77.118 · AS8075 Microsoft Corporation · USA20.42.77.147 · AS8075 Microsoft Corporation · USA20.42.77.191 · AS8075 Microsoft Corporation · USA20.42.77.212 · AS8075 Microsoft Corporation · USA4.156.0.132 · AS8075 Microsoft Corporation · USA4.156.0.154 · AS8075 Microsoft Corporation · USA4.156.0.214 · AS8075 Microsoft Corporation · USA4.156.0.4 · AS8075 Microsoft Corporation · USA40.78.224.96 · AS8075 Microsoft Corporation · USA40.79.153.127 · AS8075 Microsoft Corporation · USA52.168.119.147 · AS8075 Microsoft Corporation · USA57.162.216.32 · AS8075 Microsoft Corporation · USA"
+     "detail": "Your lookups go through the same network as your connection (normally your VPN), so your internet provider can’t see them.Your connection: 172.210.255.2 · AS8075 Microsoft Corporation · USADNS servers that did your lookups: 20.36.146.104 · AS8075 Microsoft Corporation · USA20.36.146.151 · AS8075 Microsoft Corporation · USA20.36.146.173 · AS8075 Microsoft Corporation · USA20.36.146.22 · AS8075 Microsoft Corporation · USA20.65.1.170 · AS8075 Microsoft Corporation · USA20.65.2.37 · AS8075 Microsoft Corporation · USA40.70.144.123 · AS8075 Microsoft Corporation · USA52.167.104.113 · AS8075 Microsoft Corporation · USA52.167.104.151 · AS8075 Microsoft Corporation · USA52.167.146.73 · AS8075 Microsoft Corporation · USA52.167.147.143 · AS8075 Microsoft Corporation · USA52.167.147.240 · AS8075 Microsoft Corporation · USA57.167.185.8 · AS8075 Microsoft Corporation · USA"
     },
     {
      "cat": "network",
@@ -925,7 +925,7 @@
      "id": "loc_ip",
      "name": "Location from your IP address",
      "status": "info",
-     "detail": "Your IP address places you near Dulles Town Center, Virginia, US (time zone America/New_York), network Microsoft Limited."
+     "detail": "Your IP address places you near Boydton, Virginia, US (time zone America/New_York), network Microsoft Limited."
     },
     {
      "cat": "network",
@@ -998,8 +998,8 @@
    "browser": "Firefox (Playwright build)",
    "mode": "Normal window",
    "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0",
-   "date": "2026-12-24T14:53:11.641Z",
-   "fingerprintId": "cfd3 d867 eaf6",
+   "date": "2026-12-25T14:49:24.553Z",
+   "fingerprintId": "45cb aecc 74ec",
    "score": "72",
    "results": [
     {
@@ -1007,7 +1007,7 @@
      "id": "wipe_cookie_persist",
      "name": "Saved cookie (1-year expiry)",
      "status": "fail",
-     "detail": "Survived. Found marker cedar-sable-9564."
+     "detail": "Survived. Found marker fjord-fjord-3538."
     },
     {
      "cat": "wipe",
@@ -1021,7 +1021,7 @@
      "id": "wipe_localStorage",
      "name": "Local storage",
      "status": "fail",
-     "detail": "Survived. Found marker cedar-sable-9564."
+     "detail": "Survived. Found marker fjord-fjord-3538."
     },
     {
      "cat": "wipe",
@@ -1035,28 +1035,28 @@
      "id": "wipe_indexedDB",
      "name": "IndexedDB database",
      "status": "fail",
-     "detail": "Survived. Found marker cedar-sable-9564."
+     "detail": "Survived. Found marker fjord-fjord-3538."
     },
     {
      "cat": "wipe",
      "id": "wipe_cacheStorage",
      "name": "Cache Storage",
      "status": "fail",
-     "detail": "Survived. Found marker cedar-sable-9564."
+     "detail": "Survived. Found marker fjord-fjord-3538."
     },
     {
      "cat": "wipe",
      "id": "wipe_opfs",
      "name": "Private file system",
      "status": "fail",
-     "detail": "Survived. Found marker cedar-sable-9564."
+     "detail": "Survived. Found marker fjord-fjord-3538."
     },
     {
      "cat": "wipe",
      "id": "wipe_serviceWorker",
      "name": "Service worker",
      "status": "fail",
-     "detail": "Survived. Found marker cedar-sable-9564."
+     "detail": "Survived. Found marker fjord-fjord-3538."
     },
     {
      "cat": "wipe",
@@ -1070,7 +1070,7 @@
      "id": "wipe_etag",
      "name": "Third-party cache (ETag supercookie)",
      "status": "fail",
-     "detail": "Survived. Found marker cedar-sable-9564."
+     "detail": "Survived. Found marker fjord-fjord-3538."
     },
     {
      "cat": "wipe",
@@ -1189,7 +1189,7 @@
      "id": "fp_canvas",
      "name": "Canvas fingerprint",
      "status": "warn",
-     "detail": "Stable drawing fingerprint b0dc5409963a238e. It is the same every time this browser draws the test image."
+     "detail": "Stable drawing fingerprint c3315fae8022833d. It is the same every time this browser draws the test image."
     },
     {
      "cat": "fp",
@@ -1287,7 +1287,7 @@
      "id": "tr_webrtc",
      "name": "WebRTC IP address leak",
      "status": "info",
-     "detail": "Local address hidden behind a random .local name (good).Your public IP as seen by WebRTC: 172.178.107.5. If you use a VPN, this should be the VPN’s address. If it is your home address, the VPN is leaking."
+     "detail": "Local address hidden behind a random .local name (good).Your public IP as seen by WebRTC: 172.210.255.2. If you use a VPN, this should be the VPN’s address. If it is your home address, the VPN is leaking."
     },
     {
      "cat": "tracking",
@@ -1364,7 +1364,7 @@
      "id": "nw_ip",
      "name": "Your public IP address",
      "status": "info",
-     "detail": "Websites see 172.178.107.5 in country US. With a VPN on, this should be the VPN server, not your home connection."
+     "detail": "Websites see 172.210.255.2 in country US. With a VPN on, this should be the VPN server, not your home connection."
     },
     {
      "cat": "network",
@@ -1399,7 +1399,7 @@
      "id": "nw_dns",
      "name": "DNS leak (who sees the sites you look up)",
      "status": "pass",
-     "detail": "Your lookups go through the same network as your connection (normally your VPN), so your internet provider can’t see them.Your connection: 172.178.107.5 · AS8075 Microsoft Corporation · USADNS servers that did your lookups: 20.42.70.141 · AS8075 Microsoft Corporation · USA20.42.71.148 · AS8075 Microsoft Corporation · USA20.42.71.151 · AS8075 Microsoft Corporation · USA20.42.71.37 · AS8075 Microsoft Corporation · USA20.42.71.99 · AS8075 Microsoft Corporation · USA20.42.75.206 · AS8075 Microsoft Corporation · USA20.42.75.231 · AS8075 Microsoft Corporation · USA20.42.76.198 · AS8075 Microsoft Corporation · USA20.42.77.118 · AS8075 Microsoft Corporation · USA20.42.77.191 · AS8075 Microsoft Corporation · USA4.156.0.243 · AS8075 Microsoft Corporation · USA4.156.0.4 · AS8075 Microsoft Corporation · USA40.71.9.176 · AS8075 Microsoft Corporation · USA40.78.224.96 · AS8075 Microsoft Corporation · USA40.79.153.127 · AS8075 Microsoft Corporation · USA52.168.118.208 · AS8075 Microsoft Corporation · USA52.168.119.141 · AS8075 Microsoft Corporation · USA52.168.119.60 · AS8075 Microsoft Corporation · USA"
+     "detail": "Your lookups go through the same network as your connection (normally your VPN), so your internet provider can’t see them.Your connection: 172.210.255.2 · AS8075 Microsoft Corporation · USADNS servers that did your lookups: 104.208.150.126 · AS8075 Microsoft Corporation · USA172.210.219.158 · AS8075 Microsoft Corporation · USA172.210.219.194 · AS8075 Microsoft Corporation · USA20.36.146.104 · AS8075 Microsoft Corporation · USA20.36.146.151 · AS8075 Microsoft Corporation · USA20.36.146.22 · AS8075 Microsoft Corporation · USA20.65.1.133 · AS8075 Microsoft Corporation · USA20.65.2.37 · AS8075 Microsoft Corporation · USA20.65.2.89 · AS8075 Microsoft Corporation · USA40.70.144.123 · AS8075 Microsoft Corporation · USA52.167.104.113 · AS8075 Microsoft Corporation · USA52.167.104.151 · AS8075 Microsoft Corporation · USA52.167.146.1 · AS8075 Microsoft Corporation · USA52.167.146.73 · AS8075 Microsoft Corporation · USA52.167.147.143 · AS8075 Microsoft Corporation · USA52.167.147.240 · AS8075 Microsoft Corporation · USA52.167.147.58 · AS8075 Microsoft Corporation · USA57.167.185.53 · AS8075 Microsoft Corporation · USA"
     },
     {
      "cat": "network",
@@ -1420,7 +1420,7 @@
      "id": "loc_ip",
      "name": "Location from your IP address",
      "status": "info",
-     "detail": "Your IP address places you near Dulles Town Center, Virginia, US (time zone America/New_York), network Microsoft Limited."
+     "detail": "Your IP address places you near Boydton, Virginia, US (time zone America/New_York), network Microsoft Limited."
     },
     {
      "cat": "network",
@@ -1486,7 +1486,7 @@
    "browser": "Safari engine (WebKit on Linux)",
    "mode": "Normal window",
    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
-   "date": "2026-12-24T14:53:37.508Z",
+   "date": "2026-12-25T14:49:50.390Z",
    "fingerprintId": "268d c522 7008",
    "score": "72",
    "results": [
@@ -1495,7 +1495,7 @@
      "id": "wipe_cookie_persist",
      "name": "Saved cookie (1-year expiry)",
      "status": "fail",
-     "detail": "Survived. Found marker grove-lumen-4527."
+     "detail": "Survived. Found marker nova-tundra-6873."
     },
     {
      "cat": "wipe",
@@ -1509,7 +1509,7 @@
      "id": "wipe_localStorage",
      "name": "Local storage",
      "status": "fail",
-     "detail": "Survived. Found marker grove-lumen-4527."
+     "detail": "Survived. Found marker nova-tundra-6873."
     },
     {
      "cat": "wipe",
@@ -1523,28 +1523,28 @@
      "id": "wipe_indexedDB",
      "name": "IndexedDB database",
      "status": "fail",
-     "detail": "Survived. Found marker grove-lumen-4527."
+     "detail": "Survived. Found marker nova-tundra-6873."
     },
     {
      "cat": "wipe",
      "id": "wipe_cacheStorage",
      "name": "Cache Storage",
      "status": "fail",
-     "detail": "Survived. Found marker grove-lumen-4527."
+     "detail": "Survived. Found marker nova-tundra-6873."
     },
     {
      "cat": "wipe",
      "id": "wipe_opfs",
      "name": "Private file system",
      "status": "fail",
-     "detail": "Survived. Found marker grove-lumen-4527."
+     "detail": "Survived. Found marker nova-tundra-6873."
     },
     {
      "cat": "wipe",
      "id": "wipe_serviceWorker",
      "name": "Service worker",
      "status": "fail",
-     "detail": "Survived. Found marker grove-lumen-4527."
+     "detail": "Survived. Found marker nova-tundra-6873."
     },
     {
      "cat": "wipe",
@@ -1558,7 +1558,7 @@
      "id": "wipe_etag",
      "name": "Third-party cache (ETag supercookie)",
      "status": "fail",
-     "detail": "Survived. Found marker grove-lumen-4527."
+     "detail": "Survived. Found marker nova-tundra-6873."
     },
     {
      "cat": "wipe",
@@ -1775,7 +1775,7 @@
      "id": "tr_webrtc",
      "name": "WebRTC IP address leak",
      "status": "info",
-     "detail": "Local address hidden behind a random .local name (good).Your public IP as seen by WebRTC: 172.178.107.5. If you use a VPN, this should be the VPN’s address. If it is your home address, the VPN is leaking."
+     "detail": "Local address hidden behind a random .local name (good).Your public IP as seen by WebRTC: 172.210.255.2. If you use a VPN, this should be the VPN’s address. If it is your home address, the VPN is leaking."
     },
     {
      "cat": "tracking",
@@ -1852,7 +1852,7 @@
      "id": "nw_ip",
      "name": "Your public IP address",
      "status": "info",
-     "detail": "Websites see 172.178.107.5 in country US. With a VPN on, this should be the VPN server, not your home connection."
+     "detail": "Websites see 172.210.255.2 in country US. With a VPN on, this should be the VPN server, not your home connection."
     },
     {
      "cat": "network",
@@ -1887,7 +1887,7 @@
      "id": "nw_dns",
      "name": "DNS leak (who sees the sites you look up)",
      "status": "pass",
-     "detail": "Your lookups go through the same network as your connection (normally your VPN), so your internet provider can’t see them.Your connection: 172.178.107.5 · AS8075 Microsoft Corporation · USADNS servers that did your lookups: 20.42.71.9 · AS8075 Microsoft Corporation · USA20.42.71.99 · AS8075 Microsoft Corporation · USA20.42.75.231 · AS8075 Microsoft Corporation · USA20.42.76.198 · AS8075 Microsoft Corporation · USA20.42.77.191 · AS8075 Microsoft Corporation · USA20.42.77.212 · AS8075 Microsoft Corporation · USA20.42.77.251 · AS8075 Microsoft Corporation · USA20.42.77.52 · AS8075 Microsoft Corporation · USA4.156.0.132 · AS8075 Microsoft Corporation · USA40.71.9.176 · AS8075 Microsoft Corporation · USA40.78.224.96 · AS8075 Microsoft Corporation · USA40.79.153.127 · AS8075 Microsoft Corporation · USA52.168.119.147 · AS8075 Microsoft Corporation · USA57.162.216.32 · AS8075 Microsoft Corporation · USA"
+     "detail": "Your lookups go through the same network as your connection (normally your VPN), so your internet provider can’t see them.Your connection: 172.210.255.2 · AS8075 Microsoft Corporation · USADNS servers that did your lookups: 20.36.146.173 · AS8075 Microsoft Corporation · USA20.65.1.170 · AS8075 Microsoft Corporation · USA20.65.2.48 · AS8075 Microsoft Corporation · USA52.167.104.113 · AS8075 Microsoft Corporation · USA52.167.146.1 · AS8075 Microsoft Corporation · USA52.167.146.73 · AS8075 Microsoft Corporation · USA52.167.147.102 · AS8075 Microsoft Corporation · USA52.167.147.135 · AS8075 Microsoft Corporation · USA52.167.147.143 · AS8075 Microsoft Corporation · USA52.167.147.209 · AS8075 Microsoft Corporation · USA52.167.147.240 · AS8075 Microsoft Corporation · USA52.167.147.58 · AS8075 Microsoft Corporation · USA57.167.185.53 · AS8075 Microsoft Corporation · USA"
     },
     {
      "cat": "network",
@@ -1908,7 +1908,7 @@
      "id": "loc_ip",
      "name": "Location from your IP address",
      "status": "info",
-     "detail": "Your IP address places you near Dulles Town Center, Virginia, US (time zone America/New_York), network Microsoft Limited."
+     "detail": "Your IP address places you near Boydton, Virginia, US (time zone America/New_York), network Microsoft Limited."
     },
     {
      "cat": "network",
