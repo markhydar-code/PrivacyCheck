@@ -1,5 +1,5 @@
 {
- "date": "2027-01-01T15:52:12.385Z",
+ "date": "2027-01-02T14:50:11.156Z",
  "site": "https://markhydar-code.github.io/PrivacyCheck/",
  "runs": [
   {
@@ -8,7 +8,7 @@
    "browser": "Chrome",
    "mode": "Normal window",
    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
-   "date": "2027-01-01T15:50:51.469Z",
+   "date": "2027-01-02T14:48:44.275Z",
    "fingerprintId": "3de2 b644 8e3a",
    "score": "67",
    "results": [
@@ -17,7 +17,7 @@
      "id": "wipe_cookie_persist",
      "name": "Saved cookie (1-year expiry)",
      "status": "fail",
-     "detail": "Survived. Found marker otter-delta-6531."
+     "detail": "Survived. Found marker hazel-amber-2824."
     },
     {
      "cat": "wipe",
@@ -31,7 +31,7 @@
      "id": "wipe_localStorage",
      "name": "Local storage",
      "status": "fail",
-     "detail": "Survived. Found marker otter-delta-6531."
+     "detail": "Survived. Found marker hazel-amber-2824."
     },
     {
      "cat": "wipe",
@@ -45,28 +45,28 @@
      "id": "wipe_indexedDB",
      "name": "IndexedDB database",
      "status": "fail",
-     "detail": "Survived. Found marker otter-delta-6531."
+     "detail": "Survived. Found marker hazel-amber-2824."
     },
     {
      "cat": "wipe",
      "id": "wipe_cacheStorage",
      "name": "Cache Storage",
      "status": "fail",
-     "detail": "Survived. Found marker otter-delta-6531."
+     "detail": "Survived. Found marker hazel-amber-2824."
     },
     {
      "cat": "wipe",
      "id": "wipe_opfs",
      "name": "Private file system",
      "status": "fail",
-     "detail": "Survived. Found marker otter-delta-6531."
+     "detail": "Survived. Found marker hazel-amber-2824."
     },
     {
      "cat": "wipe",
      "id": "wipe_serviceWorker",
      "name": "Service worker",
      "status": "fail",
-     "detail": "Survived. Found marker otter-delta-6531."
+     "detail": "Survived. Found marker hazel-amber-2824."
     },
     {
      "cat": "wipe",
@@ -80,7 +80,7 @@
      "id": "wipe_etag",
      "name": "Third-party cache (ETag supercookie)",
      "status": "fail",
-     "detail": "Survived. Found marker otter-delta-6531."
+     "detail": "Survived. Found marker hazel-amber-2824."
     },
     {
      "cat": "wipe",
@@ -297,7 +297,7 @@
      "id": "tr_webrtc",
      "name": "WebRTC IP address leak",
      "status": "info",
-     "detail": "Local address hidden behind a random .local name (good).Your public IP as seen by WebRTC: 3.42.157.29. If you use a VPN, this should be the VPN’s address. If it is your home address, the VPN is leaking."
+     "detail": "Local address hidden behind a random .local name (good).Your public IP as seen by WebRTC: 52.148.7.56. If you use a VPN, this should be the VPN’s address. If it is your home address, the VPN is leaking."
     },
     {
      "cat": "tracking",
@@ -374,7 +374,7 @@
      "id": "nw_ip",
      "name": "Your public IP address",
      "status": "info",
-     "detail": "Websites see 3.42.157.29 in country US. With a VPN on, this should be the VPN server, not your home connection."
+     "detail": "Websites see 52.148.7.56 in country US. With a VPN on, this should be the VPN server, not your home connection."
     },
     {
      "cat": "network",
@@ -409,7 +409,7 @@
      "id": "nw_dns",
      "name": "DNS leak (who sees the sites you look up)",
      "status": "pass",
-     "detail": "Your lookups go through the same network as your connection (normally your VPN), so your internet provider can’t see them.Your connection: 3.42.157.29 · AS16509 Amazon.com Inc. · USADNS servers that did your lookups: 34.223.46.16 · AS16509 Amazon.com Inc. · USA34.223.46.44 · AS16509 Amazon.com Inc. · USA34.223.46.6 · AS16509 Amazon.com Inc. · USA34.223.46.63 · AS16509 Amazon.com Inc. · USA34.223.47.163 · AS16509 Amazon.com Inc. · USA34.223.47.171 · AS16509 Amazon.com Inc. · USA34.223.47.179 · AS16509 Amazon.com Inc. · USA35.80.40.149 · AS16509 Amazon.com Inc. · USA35.80.40.150 · AS16509 Amazon.com Inc. · USA35.80.40.168 · AS16509 Amazon.com Inc. · USA44.242.180.131 · AS16509 Amazon.com Inc. · USA44.242.180.200 · AS16509 Amazon.com Inc. · USA44.242.180.47 · AS16509 Amazon.com Inc. · USA44.242.180.64 · AS16509 Amazon.com Inc. · USA44.242.180.69 · AS16509 Amazon.com Inc. · USA"
+     "detail": "Your lookups go through the same network as your connection (normally your VPN), so your internet provider can’t see them.Your connection: 52.148.7.56 · AS8075 Microsoft Corporation · USADNS servers that did your lookups: 13.71.192.118 · AS8075 Microsoft Corporation · USA13.71.193.112 · AS8075 Microsoft Corporation · USA13.71.193.123 · AS8075 Microsoft Corporation · USA13.71.193.87 · AS8075 Microsoft Corporation · USA13.71.193.90 · AS8075 Microsoft Corporation · USA13.71.193.96 · AS8075 Microsoft Corporation · USA40.67.124.24 · AS8075 Microsoft Corporation · USA40.67.124.26 · AS8075 Microsoft Corporation · USA40.67.124.28 · AS8075 Microsoft Corporation · USA40.67.124.30 · AS8075 Microsoft Corporation · USA40.67.124.32 · AS8075 Microsoft Corporation · USA40.67.124.4 · AS8075 Microsoft Corporation · USA40.67.124.41 · AS8075 Microsoft Corporation · USA40.67.124.50 · AS8075 Microsoft Corporation · USA40.67.126.24 · AS8075 Microsoft Corporation · USA40.67.126.31 · AS8075 Microsoft Corporation · USA40.67.126.37 · AS8075 Microsoft Corporation · USA40.67.126.5 · AS8075 Microsoft Corporation · USA"
     },
     {
      "cat": "network",
@@ -430,7 +430,7 @@
      "id": "loc_ip",
      "name": "Location from your IP address",
      "status": "info",
-     "detail": "Your IP address places you near Boardman, Oregon, US (time zone America/Los_Angeles), network Amazon Data Services Ireland Limited."
+     "detail": "Your IP address places you near Cheyenne, Wyoming, US (time zone America/Denver), network Microsoft Corporation."
     },
     {
      "cat": "network",
@@ -503,7 +503,7 @@
    "browser": "Edge",
    "mode": "Normal window",
    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
-   "date": "2027-01-01T15:51:16.562Z",
+   "date": "2027-01-02T14:49:10.390Z",
    "fingerprintId": "b594 2a92 fd3b",
    "score": "67",
    "results": [
@@ -512,7 +512,7 @@
      "id": "wipe_cookie_persist",
      "name": "Saved cookie (1-year expiry)",
      "status": "fail",
-     "detail": "Survived. Found marker quartz-grove-5131."
+     "detail": "Survived. Found marker ember-otter-9681."
     },
     {
      "cat": "wipe",
@@ -526,7 +526,7 @@
      "id": "wipe_localStorage",
      "name": "Local storage",
      "status": "fail",
-     "detail": "Survived. Found marker quartz-grove-5131."
+     "detail": "Survived. Found marker ember-otter-9681."
     },
     {
      "cat": "wipe",
@@ -540,28 +540,28 @@
      "id": "wipe_indexedDB",
      "name": "IndexedDB database",
      "status": "fail",
-     "detail": "Survived. Found marker quartz-grove-5131."
+     "detail": "Survived. Found marker ember-otter-9681."
     },
     {
      "cat": "wipe",
      "id": "wipe_cacheStorage",
      "name": "Cache Storage",
      "status": "fail",
-     "detail": "Survived. Found marker quartz-grove-5131."
+     "detail": "Survived. Found marker ember-otter-9681."
     },
     {
      "cat": "wipe",
      "id": "wipe_opfs",
      "name": "Private file system",
      "status": "fail",
-     "detail": "Survived. Found marker quartz-grove-5131."
+     "detail": "Survived. Found marker ember-otter-9681."
     },
     {
      "cat": "wipe",
      "id": "wipe_serviceWorker",
      "name": "Service worker",
      "status": "fail",
-     "detail": "Survived. Found marker quartz-grove-5131."
+     "detail": "Survived. Found marker ember-otter-9681."
     },
     {
      "cat": "wipe",
@@ -575,7 +575,7 @@
      "id": "wipe_etag",
      "name": "Third-party cache (ETag supercookie)",
      "status": "fail",
-     "detail": "Survived. Found marker quartz-grove-5131."
+     "detail": "Survived. Found marker ember-otter-9681."
     },
     {
      "cat": "wipe",
@@ -792,7 +792,7 @@
      "id": "tr_webrtc",
      "name": "WebRTC IP address leak",
      "status": "info",
-     "detail": "Local address hidden behind a random .local name (good).Your public IP as seen by WebRTC: 3.42.157.29. If you use a VPN, this should be the VPN’s address. If it is your home address, the VPN is leaking."
+     "detail": "Local address hidden behind a random .local name (good).Your public IP as seen by WebRTC: 52.148.7.56. If you use a VPN, this should be the VPN’s address. If it is your home address, the VPN is leaking."
     },
     {
      "cat": "tracking",
@@ -869,7 +869,7 @@
      "id": "nw_ip",
      "name": "Your public IP address",
      "status": "info",
-     "detail": "Websites see 3.42.157.29 in country US. With a VPN on, this should be the VPN server, not your home connection."
+     "detail": "Websites see 52.148.7.56 in country US. With a VPN on, this should be the VPN server, not your home connection."
     },
     {
      "cat": "network",
@@ -904,7 +904,7 @@
      "id": "nw_dns",
      "name": "DNS leak (who sees the sites you look up)",
      "status": "pass",
-     "detail": "Your lookups go through the same network as your connection (normally your VPN), so your internet provider can’t see them.Your connection: 3.42.157.29 · AS16509 Amazon.com Inc. · USADNS servers that did your lookups: 34.223.46.16 · AS16509 Amazon.com Inc. · USA34.223.46.44 · AS16509 Amazon.com Inc. · USA34.223.46.63 · AS16509 Amazon.com Inc. · USA34.223.46.72 · AS16509 Amazon.com Inc. · USA34.223.47.171 · AS16509 Amazon.com Inc. · USA34.223.47.179 · AS16509 Amazon.com Inc. · USA35.80.40.149 · AS16509 Amazon.com Inc. · USA35.80.40.150 · AS16509 Amazon.com Inc. · USA35.80.40.168 · AS16509 Amazon.com Inc. · USA44.242.180.200 · AS16509 Amazon.com Inc. · USA44.242.180.47 · AS16509 Amazon.com Inc. · USA44.242.180.64 · AS16509 Amazon.com Inc. · USA44.242.180.69 · AS16509 Amazon.com Inc. · USA"
+     "detail": "Your lookups go through the same network as your connection (normally your VPN), so your internet provider can’t see them.Your connection: 52.148.7.56 · AS8075 Microsoft Corporation · USADNS servers that did your lookups: 13.71.192.105 · AS8075 Microsoft Corporation · USA13.71.192.110 · AS8075 Microsoft Corporation · USA13.71.192.116 · AS8075 Microsoft Corporation · USA13.71.192.83 · AS8075 Microsoft Corporation · USA13.71.193.103 · AS8075 Microsoft Corporation · USA13.71.193.114 · AS8075 Microsoft Corporation · USA13.71.193.96 · AS8075 Microsoft Corporation · USA40.67.124.23 · AS8075 Microsoft Corporation · USA40.67.124.34 · AS8075 Microsoft Corporation · USA40.67.124.37 · AS8075 Microsoft Corporation · USA40.67.124.41 · AS8075 Microsoft Corporation · USA40.67.124.5 · AS8075 Microsoft Corporation · USA40.67.124.6 · AS8075 Microsoft Corporation · USA40.67.124.7 · AS8075 Microsoft Corporation · USA40.67.126.39 · AS8075 Microsoft Corporation · USA40.67.126.43 · AS8075 Microsoft Corporation · USA40.67.126.47 · AS8075 Microsoft Corporation · USA57.151.152.58 · AS8075 Microsoft Corporation · USA"
     },
     {
      "cat": "network",
@@ -925,7 +925,7 @@
      "id": "loc_ip",
      "name": "Location from your IP address",
      "status": "info",
-     "detail": "Your IP address places you near Boardman, Oregon, US (time zone America/Los_Angeles), network Amazon Data Services Ireland Limited."
+     "detail": "Your IP address places you near Cheyenne, Wyoming, US (time zone America/Denver), network Microsoft Corporation."
     },
     {
      "cat": "network",
@@ -998,8 +998,8 @@
    "browser": "Firefox (Playwright build)",
    "mode": "Normal window",
    "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0",
-   "date": "2027-01-01T15:51:46.583Z",
-   "fingerprintId": "c293 5d06 bcee",
+   "date": "2027-01-02T14:49:43.371Z",
+   "fingerprintId": "8b9d c593 e0f3",
    "score": "72",
    "results": [
     {
@@ -1007,7 +1007,7 @@
      "id": "wipe_cookie_persist",
      "name": "Saved cookie (1-year expiry)",
      "status": "fail",
-     "detail": "Survived. Found marker juniper-delta-9898."
+     "detail": "Survived. Found marker ember-tundra-3283."
     },
     {
      "cat": "wipe",
@@ -1021,7 +1021,7 @@
      "id": "wipe_localStorage",
      "name": "Local storage",
      "status": "fail",
-     "detail": "Survived. Found marker juniper-delta-9898."
+     "detail": "Survived. Found marker ember-tundra-3283."
     },
     {
      "cat": "wipe",
@@ -1035,28 +1035,28 @@
      "id": "wipe_indexedDB",
      "name": "IndexedDB database",
      "status": "fail",
-     "detail": "Survived. Found marker juniper-delta-9898."
+     "detail": "Survived. Found marker ember-tundra-3283."
     },
     {
      "cat": "wipe",
      "id": "wipe_cacheStorage",
      "name": "Cache Storage",
      "status": "fail",
-     "detail": "Survived. Found marker juniper-delta-9898."
+     "detail": "Survived. Found marker ember-tundra-3283."
     },
     {
      "cat": "wipe",
      "id": "wipe_opfs",
      "name": "Private file system",
      "status": "fail",
-     "detail": "Survived. Found marker juniper-delta-9898."
+     "detail": "Survived. Found marker ember-tundra-3283."
     },
     {
      "cat": "wipe",
      "id": "wipe_serviceWorker",
      "name": "Service worker",
      "status": "fail",
-     "detail": "Survived. Found marker juniper-delta-9898."
+     "detail": "Survived. Found marker ember-tundra-3283."
     },
     {
      "cat": "wipe",
@@ -1070,7 +1070,7 @@
      "id": "wipe_etag",
      "name": "Third-party cache (ETag supercookie)",
      "status": "fail",
-     "detail": "Survived. Found marker juniper-delta-9898."
+     "detail": "Survived. Found marker ember-tundra-3283."
     },
     {
      "cat": "wipe",
@@ -1189,7 +1189,7 @@
      "id": "fp_canvas",
      "name": "Canvas fingerprint",
      "status": "warn",
-     "detail": "Stable drawing fingerprint aa22720f2fb120dc. It is the same every time this browser draws the test image."
+     "detail": "Stable drawing fingerprint 281d3975e7fbb0e2. It is the same every time this browser draws the test image."
     },
     {
      "cat": "fp",
@@ -1287,7 +1287,7 @@
      "id": "tr_webrtc",
      "name": "WebRTC IP address leak",
      "status": "info",
-     "detail": "Local address hidden behind a random .local name (good).Your public IP as seen by WebRTC: 3.42.157.29. If you use a VPN, this should be the VPN’s address. If it is your home address, the VPN is leaking."
+     "detail": "Local address hidden behind a random .local name (good).Your public IP as seen by WebRTC: 52.148.7.56. If you use a VPN, this should be the VPN’s address. If it is your home address, the VPN is leaking."
     },
     {
      "cat": "tracking",
@@ -1364,7 +1364,7 @@
      "id": "nw_ip",
      "name": "Your public IP address",
      "status": "info",
-     "detail": "Websites see 3.42.157.29 in country US. With a VPN on, this should be the VPN server, not your home connection."
+     "detail": "Websites see 52.148.7.56 in country US. With a VPN on, this should be the VPN server, not your home connection."
     },
     {
      "cat": "network",
@@ -1399,7 +1399,7 @@
      "id": "nw_dns",
      "name": "DNS leak (who sees the sites you look up)",
      "status": "pass",
-     "detail": "Your lookups go through the same network as your connection (normally your VPN), so your internet provider can’t see them.Your connection: 3.42.157.29 · AS16509 Amazon.com Inc. · USADNS servers that did your lookups: 34.223.46.16 · AS16509 Amazon.com Inc. · USA34.223.46.44 · AS16509 Amazon.com Inc. · USA34.223.46.6 · AS16509 Amazon.com Inc. · USA34.223.46.63 · AS16509 Amazon.com Inc. · USA34.223.46.72 · AS16509 Amazon.com Inc. · USA34.223.47.163 · AS16509 Amazon.com Inc. · USA34.223.47.171 · AS16509 Amazon.com Inc. · USA35.80.40.149 · AS16509 Amazon.com Inc. · USA35.80.40.150 · AS16509 Amazon.com Inc. · USA35.80.40.168 · AS16509 Amazon.com Inc. · USA44.242.180.131 · AS16509 Amazon.com Inc. · USA44.242.180.200 · AS16509 Amazon.com Inc. · USA44.242.180.47 · AS16509 Amazon.com Inc. · USA44.242.180.64 · AS16509 Amazon.com Inc. · USA44.242.180.69 · AS16509 Amazon.com Inc. · USA"
+     "detail": "Your lookups go through the same network as your connection (normally your VPN), so your internet provider can’t see them.Your connection: 52.148.7.56 · AS8075 Microsoft Corporation · USADNS servers that did your lookups: 13.71.192.106 · AS8075 Microsoft Corporation · USA13.71.192.115 · AS8075 Microsoft Corporation · USA13.71.192.121 · AS8075 Microsoft Corporation · USA13.71.192.126 · AS8075 Microsoft Corporation · USA13.71.192.73 · AS8075 Microsoft Corporation · USA13.71.192.81 · AS8075 Microsoft Corporation · USA13.71.193.104 · AS8075 Microsoft Corporation · USA13.71.193.106 · AS8075 Microsoft Corporation · USA13.71.193.108 · AS8075 Microsoft Corporation · USA13.71.193.111 · AS8075 Microsoft Corporation · USA13.71.193.87 · AS8075 Microsoft Corporation · USA13.71.193.90 · AS8075 Microsoft Corporation · USA13.71.193.91 · AS8075 Microsoft Corporation · USA13.71.193.97 · AS8075 Microsoft Corporation · USA40.67.124.22 · AS8075 Microsoft Corporation · USA40.67.124.23 · AS8075 Microsoft Corporation · USA40.67.124.33 · AS8075 Microsoft Corporation · USA40.67.124.36 · AS8075 Microsoft Corporation · USA40.67.124.42 · AS8075 Microsoft Corporation · USA40.67.124.8 · AS8075 Microsoft Corporation · USA40.67.124.9 · AS8075 Microsoft Corporation · USA40.67.126.10 · AS8075 Microsoft Corporation · USA40.67.126.21 · AS8075 Microsoft Corporation · USA40.67.126.30 · AS8075 Microsoft Corporation · USA40.67.126.33 · AS8075 Microsoft Corporation · USA40.67.126.38 · AS8075 Microsoft Corporation · USA57.151.154.164 · AS8075 Microsoft Corporation · USA57.151.154.166 · AS8075 Microsoft Corporation · USA57.151.155.132 · AS8075 Microsoft Corporation · USA"
     },
     {
      "cat": "network",
@@ -1420,7 +1420,7 @@
      "id": "loc_ip",
      "name": "Location from your IP address",
      "status": "info",
-     "detail": "Your IP address places you near Boardman, Oregon, US (time zone America/Los_Angeles), network Amazon Data Services Ireland Limited."
+     "detail": "Your IP address places you near Cheyenne, Wyoming, US (time zone America/Denver), network Microsoft Corporation."
     },
     {
      "cat": "network",
@@ -1486,7 +1486,7 @@
    "browser": "Safari engine (WebKit on Linux)",
    "mode": "Normal window",
    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
-   "date": "2027-01-01T15:52:12.326Z",
+   "date": "2027-01-02T14:50:11.075Z",
    "fingerprintId": "268d c522 7008",
    "score": "72",
    "results": [
@@ -1495,7 +1495,7 @@
      "id": "wipe_cookie_persist",
      "name": "Saved cookie (1-year expiry)",
      "status": "fail",
-     "detail": "Survived. Found marker quartz-lumen-9383."
+     "detail": "Survived. Found marker pine-iris-1168."
     },
     {
      "cat": "wipe",
@@ -1509,7 +1509,7 @@
      "id": "wipe_localStorage",
      "name": "Local storage",
      "status": "fail",
-     "detail": "Survived. Found marker quartz-lumen-9383."
+     "detail": "Survived. Found marker pine-iris-1168."
     },
     {
      "cat": "wipe",
@@ -1523,28 +1523,28 @@
      "id": "wipe_indexedDB",
      "name": "IndexedDB database",
      "status": "fail",
-     "detail": "Survived. Found marker quartz-lumen-9383."
+     "detail": "Survived. Found marker pine-iris-1168."
     },
     {
      "cat": "wipe",
      "id": "wipe_cacheStorage",
      "name": "Cache Storage",
      "status": "fail",
-     "detail": "Survived. Found marker quartz-lumen-9383."
+     "detail": "Survived. Found marker pine-iris-1168."
     },
     {
      "cat": "wipe",
      "id": "wipe_opfs",
      "name": "Private file system",
      "status": "fail",
-     "detail": "Survived. Found marker quartz-lumen-9383."
+     "detail": "Survived. Found marker pine-iris-1168."
     },
     {
      "cat": "wipe",
      "id": "wipe_serviceWorker",
      "name": "Service worker",
      "status": "fail",
-     "detail": "Survived. Found marker quartz-lumen-9383."
+     "detail": "Survived. Found marker pine-iris-1168."
     },
     {
      "cat": "wipe",
@@ -1558,7 +1558,7 @@
      "id": "wipe_etag",
      "name": "Third-party cache (ETag supercookie)",
      "status": "fail",
-     "detail": "Survived. Found marker quartz-lumen-9383."
+     "detail": "Survived. Found marker pine-iris-1168."
     },
     {
      "cat": "wipe",
@@ -1775,7 +1775,7 @@
      "id": "tr_webrtc",
      "name": "WebRTC IP address leak",
      "status": "info",
-     "detail": "Local address hidden behind a random .local name (good).Your public IP as seen by WebRTC: 3.42.157.29. If you use a VPN, this should be the VPN’s address. If it is your home address, the VPN is leaking."
+     "detail": "Local address hidden behind a random .local name (good).Your public IP as seen by WebRTC: 52.148.7.56. If you use a VPN, this should be the VPN’s address. If it is your home address, the VPN is leaking."
     },
     {
      "cat": "tracking",
@@ -1852,7 +1852,7 @@
      "id": "nw_ip",
      "name": "Your public IP address",
      "status": "info",
-     "detail": "Websites see 3.42.157.29 in country US. With a VPN on, this should be the VPN server, not your home connection."
+     "detail": "Websites see 52.148.7.56 in country US. With a VPN on, this should be the VPN server, not your home connection."
     },
     {
      "cat": "network",
@@ -1887,7 +1887,7 @@
      "id": "nw_dns",
      "name": "DNS leak (who sees the sites you look up)",
      "status": "pass",
-     "detail": "Your lookups go through the same network as your connection (normally your VPN), so your internet provider can’t see them.Your connection: 3.42.157.29 · AS16509 Amazon.com Inc. · USADNS servers that did your lookups: 34.223.46.16 · AS16509 Amazon.com Inc. · USA34.223.46.44 · AS16509 Amazon.com Inc. · USA34.223.46.6 · AS16509 Amazon.com Inc. · USA34.223.46.63 · AS16509 Amazon.com Inc. · USA34.223.46.72 · AS16509 Amazon.com Inc. · USA34.223.47.163 · AS16509 Amazon.com Inc. · USA34.223.47.171 · AS16509 Amazon.com Inc. · USA34.223.47.179 · AS16509 Amazon.com Inc. · USA35.80.40.149 · AS16509 Amazon.com Inc. · USA35.80.40.168 · AS16509 Amazon.com Inc. · USA44.242.180.131 · AS16509 Amazon.com Inc. · USA44.242.180.200 · AS16509 Amazon.com Inc. · USA44.242.180.47 · AS16509 Amazon.com Inc. · USA44.242.180.64 · AS16509 Amazon.com Inc. · USA44.242.180.69 · AS16509 Amazon.com Inc. · USA"
+     "detail": "Your lookups go through the same network as your connection (normally your VPN), so your internet provider can’t see them.Your connection: 52.148.7.56 · AS8075 Microsoft Corporation · USADNS servers that did your lookups: 13.71.192.116 · AS8075 Microsoft Corporation · USA13.71.192.122 · AS8075 Microsoft Corporation · USA13.71.192.123 · AS8075 Microsoft Corporation · USA13.71.192.79 · AS8075 Microsoft Corporation · USA13.71.193.101 · AS8075 Microsoft Corporation · USA13.71.193.112 · AS8075 Microsoft Corporation · USA13.71.193.118 · AS8075 Microsoft Corporation · USA40.67.124.20 · AS8075 Microsoft Corporation · USA40.67.124.30 · AS8075 Microsoft Corporation · USA40.67.124.57 · AS8075 Microsoft Corporation · USA40.67.124.61 · AS8075 Microsoft Corporation · USA40.67.124.8 · AS8075 Microsoft Corporation · USA40.67.124.9 · AS8075 Microsoft Corporation · USA40.67.126.19 · AS8075 Microsoft Corporation · USA40.67.126.24 · AS8075 Microsoft Corporation · USA40.67.126.39 · AS8075 Microsoft Corporation · USA40.67.126.42 · AS8075 Microsoft Corporation · USA40.67.126.45 · AS8075 Microsoft Corporation · USA40.67.126.47 · AS8075 Microsoft Corporation · USA57.151.155.134 · AS8075 Microsoft Corporation · USA"
     },
     {
      "cat": "network",
@@ -1908,7 +1908,7 @@
      "id": "loc_ip",
      "name": "Location from your IP address",
      "status": "info",
-     "detail": "Your IP address places you near Boardman, Oregon, US (time zone America/Los_Angeles), network Amazon Data Services Ireland Limited."
+     "detail": "Your IP address places you near Cheyenne, Wyoming, US (time zone America/Denver), network Microsoft Corporation."
     },
     {
      "cat": "network",
